@@ -7,7 +7,7 @@ Users create an account as an **athlete**, a **coach**, or **both**, and the exp
 ![LiftFlow screenshot](./public/imgs/homescreen.png)
 
 ## Demo
-🔗 [Live Demo]()
+🔗 [Live Demo](https://liftflow-s78e.onrender.com/)
 
 ## Features
 **Available**
