@@ -32,9 +32,9 @@ Users create an account as an **athlete**, a **coach**, or **both**, and the exp
 **Back end**
 - Node.js and Express
 - MongoDB Atlas with Mongoose
-- Passport (local strategy), bcrypt, express-session, connect-mongo
+- Passport, bcrypt, express-session, connect-mongo
 - validator, connect-flash, morgan
-- Multer and Cloudinary for image uploads (inherited from the base project)
+- Multer and Cloudinary for image uploads
 
 ## Getting Started
  
@@ -46,15 +46,14 @@ Users create an account as an **athlete**, a **coach**, or **both**, and the exp
 ### Installation
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/LiftFlowv2.git
+git clone https://github.com/YOUR_USERNAME/LiftFlow.git
  
 # Go to the project folder
-cd LiftFlowv2
+cd LiftFlow
  
 # Install dependencies
 npm install
 ```
- 
 ### Environment variables
 Create a `.env` file in the root of the project (never commit it):
 ```
@@ -64,12 +63,10 @@ CLOUD_NAME=your_cloudinary_cloud_name
 API_KEY=your_cloudinary_api_key
 API_SECRET=your_cloudinary_api_secret
 ```
- 
 ### Run the app
 ```bash
 node server.js
-```
- 
+``` 
 Then open `http://localhost:2121` in your browser.
 ## User Roles
 | Role | Description |
@@ -83,6 +80,6 @@ Then open `http://localhost:2121` in your browser.
 - Implementing authentication with Passport and protecting passwords with bcrypt
 - Saving a form field (the role) in the database and validating it on the server instead of trusting the browser
 - Troubleshooting a MongoDB Atlas connection issue (DNS SRV lookup error) by using the standard connection string
-- Serving static files correctly with Express (`express.static`) and fixing 404 errors on CSS and images
+- Serving static files correctly with Express and fixing 404 errors on CSS and images
 - Building a responsive sidebar layout with Tailwind CSS
 - Managing Git remotes, resolving rejected pushes, and merging changes from the remote repository
