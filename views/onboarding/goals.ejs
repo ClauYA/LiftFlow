@@ -1,0 +1,82 @@
+<section role="tabpanel" id="panel-goals" data-panel="goals" aria-labelledby="tab-goals" tabindex="0" hidden>
+          <h3 class="text-xl font-semibold">Give your plan a clear direction</h3>
+        
+          <form id="goals-form" class="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-4" data-section="goals" novalidate>
+              <section>
+                <label for="discipline" class="mb-1 block text-sm font-medium text-gray-700">What is your main goal?</label>
+                <select name="discipline" id="discipline" required
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+                  <option value="">Please choose an option</option>
+                  <option value="Build-Muscle">Build Muscle</option>
+                  <option value="Improve-Streigth">Improve Streigth</option>
+                  <option value="Body-Composition">Change Body composition</option>
+                  <option value="Improve-Consistency">Improve Consistency</option>
+                </select>
+                <small class="mt-1 block text-sm text-red-600" data-error-for="role"></small>
+              </section>
+
+              
+              <fieldset>
+                <legend class="mb-1 block text-sm font-medium text-gray-700">Are you preparing for a competition?</legend>
+
+                <section class="flex gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="hasInjuries" value="true" required class="peer sr-only">
+                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Yes</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="hasInjuries" value="false" class="peer sr-only">
+                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">No</span>
+                  </label>
+                </section>
+                <small class="mt-1 block text-sm text-red-600" data-error-for="hasInjuries"></small>
+
+                <!-- Se despliega solo con "Yes" -->
+                <section data-reveal-field="hasInjuries" data-reveal-value="true" inert
+                    class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out">
+                  <section class="-mx-1 overflow-hidden px-1">
+                    <section class="pt-3">
+                     <div class="max-w-sm">
+                        <label for="targetDate" class="block mb-2 text-sm font-medium text-gray-900">
+                          Select an aprox date
+                        </label>
+                        <input
+                          type="date"
+                          id="targetDate"
+                          name="targetDate"
+                          min="2026-01-01"
+                          max="2028-12-31"
+                          required
+                          class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        />
+                      </div>
+                    <label for="injuryNotes" class="mb-1 block text-sm font-medium text-gray-700">Tell us about it</label>
+                     
+                      <textarea name="injuryNotes" id="injuryNotes" rows="3" maxlength="300" data-reveal-required
+                        placeholder="e.g. Yes this is going to be my first show ever idk where tho"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"></textarea>
+                      <small class="mt-1 block text-sm text-red-600" data-error-for="injuryNotes"></small>
+                      
+                    </section>
+                   
+                  </section>
+                </section>
+              </fieldset>
+              <!--Falta funcionalidad de back and continue-->
+               <section  class="w-full flex justify-between ">
+                <button type="submit"
+                  class="rounded-lg bg-red-900 px-4 py-2 font-medium text-white hover:bg-red-950 disabled:opacity-60">
+                  Back
+                </button>
+                <button type="submit"
+                  class="rounded-lg bg-red-900 px-4 py-2 font-medium text-white hover:bg-red-950 disabled:opacity-60">
+                  Continue
+                </button>
+              
+              </section>
+            </form>
+          </section>

@@ -1,54 +1,89 @@
-const bcrypt = require("bcrypt");
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
+const { Schema } = mongoose;
 
-const UserSchema = new mongoose.Schema({
- 
-  userName: { 
-    type: String, 
+const AthleteSchema = new Schema({
+  user: { 
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User', 
+    required: function(){return this.registration === 'completed'}, 
     unique: true 
   },
-  role: {
-    type: String,
-    enum: ['athlete', 'coach', 'both'],
-    default: 'athlete',
-  },
-  email: { 
-    type: String, 
-    unique: true 
-  },
-  password: String,
-});
-
-// Password hash middleware.
-
-UserSchema.pre("save", function save(next) {
-  const user = this;
-  if (!user.isModified("password")) {
-    return next();
-  }
-  bcrypt.genSalt(10, (err, salt) => {
-    if (err) {
-      return next(err);
+  account: {
+    language:   { 
+      type: String, 
+      enum: ['English', 'Spanish'] ,
+      required: function(){return this.registration === 'completed'}, 
+    },
+    unitSystem: { 
+      type: String, 
+      enum: ['Metric', 'Imperial'] ,
+      required: function(){return this.registration === 'completed'}, 
     }
-    bcrypt.hash(user.password, salt, (err, hash) => {
-      if (err) {
-        return next(err);
-      }
-      user.password = hash;
-      next();
-    });
-  });
-});
+  },
+  discipline: {
+    sports:        { 
+      type: String, 
+      enum: ['Bodybuilding', 'Powerbuilding', 'Powerlifting'] 
+    },
+    level:         { 
+      type: String, 
+      enum: ['Beginner', 'Intermediate', 'Advanced'] 
+    },
+    yearsTraining: {
+    type: Number,
+    required: function(){return this.registration === 'completed'}, 
+    enum: { values: [0, 1, 3, 5], message: 'Choose a valid option' }
+    },
+    hasCoach:   { 
+      type: String, 
+      enum: ['Yes', 'No', 'Looking'], 
+      required: function(){return this.registration === 'completed'}, 
+    }
+  },
 
-// Helper method for validating user's password.
+  goals: {
+    primary:    { 
+      type: String, 
+      enum: ['Build-Muscle', 'Improve-Streigth', 'Body-Composition', 'Improve-Consistency'],
+      required: function(){return this.registration === 'completed'}, 
+    },
+    wantCompete: { 
+      type: Boolean, 
+      required: function(){return this.registration === 'completed'},  
+    },
+    targetDate: {
+    type: Date,
+    min: [() => new Date(), 'Pick a date in the future'],
+    required: function(){return this.registration === 'completed'}, 
+    },
+    competitionNotes: {
+      type: String,
+      trim: true,
+      maxlength: [300, 'Keep it under 300 characters'],
+      required: function(){return this.registration === 'completed'}, 
+    } 
+  },
 
-UserSchema.methods.comparePassword = function comparePassword(
-  candidatePassword,
-  cb
-) {
-  bcrypt.compare(candidatePassword, this.password, (err, isMatch) => {
-    cb(err, isMatch);
-  });
-};
+  availability: {
+    daysPerWeek:        { type: Number, min: 1, max: 7 },
+    minutesPerSession:  { type: Number, min: 10, max: 240 },
+    location:           { type: String, enum: ['gym', 'home', 'outdoors', 'mixed'] },
+    equipment:          [String]
+  },
 
-module.exports = mongoose.model("User", UserSchema);
+  startingPoint: {
+    heightCm:  { type: Number, min: 50, max: 260 },
+    weightKg:  { type: Number, min: 20, max: 400 },
+    birthDate: Date
+  },
+
+  nutrition: {
+    diet:         { type: String, enum: ['none', 'vegetarian', 'vegan', 'keto', 'other'] },
+    mealsPerDay:  { type: Number, min: 1, max: 8 },
+    restrictions: { type: String, maxlength: 300 }
+  },
+
+  registration: {type: String, enum: ['not started','in progress', 'completed']},
+}, { timestamps: true });
+
+module.exports = mongoose.model('Athlete', AthleteSchema);

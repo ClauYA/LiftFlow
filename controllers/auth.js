@@ -1,6 +1,7 @@
 const passport = require("passport");
 const validator = require("validator");
 const User = require("../models/User");
+const Athlete = require("../models/athlete");
 
 const roles = ['athlete', 'coach', 'both']
 
@@ -108,10 +109,16 @@ exports.postSignup = (req, res, next) => {
         });
         return res.redirect("../signup");
       }
-      user.save((err) => {
+      user.save((err, saveUser) => {
         if (err) {
           return next(err);
         }
+        if(req.body.role==="Athlete"){
+          new Athlete.create({
+            user: saveUser._id 
+          });
+        }
+        console.log(user)
         req.logIn(user, (err) => {
           if (err) {
             return next(err);

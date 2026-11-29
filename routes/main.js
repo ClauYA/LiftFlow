@@ -4,13 +4,16 @@ const authController = require("../controllers/auth");
 const homeController = require("../controllers/home");
 const postsController = require("../controllers/posts");
 const { ensureAuth, ensureGuest } = require("../middleware/auth");
+const { searchFoods } = require('../middleware/fatsecret');
+const onboardingAthlete = require("../controllers/onboarding-athlete");
+
 
 //Main Routes - simplified for now
 router.get("/", homeController.getIndex);
 //router.get("/profile", ensureAuth, postsController.getProfile);
 router.get("/profile", ensureAuth, (req,res) => {
     if(req.user.role === 'athlete'){
-        return res.render('profile-athlete.ejs', {user: req.user})
+        return res.render('profile-athlete.ejs', {user: req.user, posts:[]})
     }
     res.render('profile-coach.ejs', {user: req.user})
 });
@@ -20,5 +23,27 @@ router.post("/login", authController.postLogin);
 router.get("/logout", authController.logout);
 router.get("/signup", authController.getSignup);
 router.post("/signup", authController.postSignup);
+router.post("/profile-onboarding", onboardingAthlete.createAthlete);
+
+
+
+
+
+router.get('/nutrition', ensureAuth, (req, res) => {
+  res.render('nutrition.ejs', { user: req.user, posts:[] });
+});
+
+
+router.get('/api/foods', ensureAuth, async (req, res) => {
+  const q = (req.query.q || '').trim();
+  if (q.length < 2) return res.json({ total: 0, foods: [] });
+
+  try {
+    res.json(await searchFoods(q, Number(req.query.page) || 0));
+  } catch (err) {
+    console.error(err.message);
+    res.status(502).json({ error: 'Food search is unavailable right now' });
+  }
+});
 
 module.exports = router;

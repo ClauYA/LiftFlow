@@ -38,47 +38,33 @@ tabs.forEach(function (tab, i) {
   });
 });
 
-// ----- Forms: uno por tab, todos usan el mismo manejador -----
-document.querySelectorAll('form[data-section]').forEach(function (form) {
-  form.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    form.querySelectorAll('[data-error-for]').forEach(function (el) { el.textContent = ''; });
 
-    const button = form.querySelector('button[type="submit"]');
-    button.disabled = true;
 
-    try {
-      const fd = new FormData(form);
-      const data = {};
-      for (const key of new Set(fd.keys())) {
-        const values = fd.getAll(key);
-        data[key] = values.length > 1 ? values : values[0];
-      }
+//condicional para injuries
+document.querySelectorAll('[data-reveal-field]').forEach(function (box) {
+  const form = box.closest('form');
+  const name = box.dataset.revealField;
+  const want = box.dataset.revealValue;
 
-      const res  = await fetch('/athlete/' + form.dataset.section, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      const json = await res.json();
+  function update() {
+    const field = form.elements[name];            
+    // sirve para select y para grupos de radios
+    const show  = !!field && field.value === want;
 
-      if (!res.ok) {
-        if (json.errors) {
-          Object.entries(json.errors).forEach(function ([field, msg]) {
-            const el = form.querySelector('[data-error-for="' + field + '"]');
-            if (el) el.textContent = msg;
-          });
-        } else {
-          alert(json.error || 'Something went wrong');
-        }
-        return;
-      }
+    box.classList.toggle('grid-rows-[1fr]', show);
+    box.classList.toggle('grid-rows-[0fr]', !show);
+    box.toggleAttribute('inert', !show);
 
-      if (json.next) showTab(json.next);
-    } catch (err) {
-      alert('Could not reach the server');
-    } finally {
-      button.disabled = false;
-    }
+    box.querySelectorAll('input, textarea, select').forEach(function (el) {
+      if (el.hasAttribute('data-reveal-required')) el.required = show;
+      if (!show) el.value = '';                   
+      // si cambia a "No", no viaja una nota vieja
+    });
+  }
+
+  form.addEventListener('change', function (e) {
+    if (e.target.name === name) update();
   });
+  update();                                       
+  // estado inicial
 });
