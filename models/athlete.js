@@ -20,8 +20,8 @@ const AthleteSchema = new Schema({
       required: function(){return this.registration === 'completed'}, 
     }
   },
-  discipline: {
-    sports:        { 
+  background: {
+    discipline:        { 
       type: String, 
       enum: ['Bodybuilding', 'Powerbuilding', 'Powerlifting'] 
     },
@@ -38,7 +38,18 @@ const AthleteSchema = new Schema({
       type: String, 
       enum: ['Yes', 'No', 'Looking'], 
       required: function(){return this.registration === 'completed'}, 
-    }
+    }, 
+    hasInjuries:   {
+      type: Boolean, 
+      required: function(){return this.registration === 'completed'},  
+    },
+    injuryNotes: {
+      type: String,
+      trim: true,
+      maxlength: [300, 'Keep it under 300 characters'],
+      required: function(){return this.registration === 'completed'}, 
+    } 
+
   },
 
   goals: {
@@ -47,7 +58,7 @@ const AthleteSchema = new Schema({
       enum: ['Build-Muscle', 'Improve-Streigth', 'Body-Composition', 'Improve-Consistency'],
       required: function(){return this.registration === 'completed'}, 
     },
-    wantCompete: { 
+    wantToCompete: { 
       type: Boolean, 
       required: function(){return this.registration === 'completed'},  
     },
@@ -67,8 +78,8 @@ const AthleteSchema = new Schema({
   availability: {
     daysPerWeek:        { type: Number, min: 1, max: 7 },
     minutesPerSession:  { type: Number, min: 10, max: 240 },
-    location:           { type: String, enum: ['gym', 'home', 'outdoors', 'mixed'] },
-    equipment:          [String]
+    trainingLocation:   { type: String, enum: ['gym', 'home', 'outdoors', 'mixed'] },
+    
   },
 
   startingPoint: {

@@ -43,17 +43,6 @@ Users create an account as an **athlete**, a **coach**, or **both**, and the exp
 - A MongoDB Atlas cluster
 - A Cloudinary account (for image uploads)
 
-### Installation
-```bash
-# Clone the repository
-git clone https://github.com/YOUR_USERNAME/LiftFlow.git
- 
-# Go to the project folder
-cd LiftFlow
- 
-# Install dependencies
-npm install
-```
 ### Environment variables
 Create a `.env` file in the root of the project (never commit it):
 ```

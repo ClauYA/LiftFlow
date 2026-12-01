@@ -6,26 +6,43 @@ const postsController = require("../controllers/posts");
 const { ensureAuth, ensureGuest } = require("../middleware/auth");
 const { searchFoods } = require('../middleware/fatsecret');
 const onboardingAthlete = require("../controllers/onboarding-athlete");
+const Athlete = require("../models/athlete");
 
 
 //Main Routes - simplified for now
 router.get("/", homeController.getIndex);
 //router.get("/profile", ensureAuth, postsController.getProfile);
-router.get("/profile", ensureAuth, (req,res) => {
-    if(req.user.role === 'athlete'){
-        return res.render('profile-athlete.ejs', {user: req.user, posts:[]})
+router.get("/profile", ensureAuth, async (req, res) => {
+  try {
+    if (req.user.role !== 'athlete') {              
+      return res.render('profile-coach.ejs', { user: req.user });
     }
-    res.render('profile-coach.ejs', {user: req.user})
+
+    const athlete = await Athlete.findOne({ user: req.user._id }).lean();
+
+    res.render('profile-athlete.ejs', {
+      user: req.user,
+      athlete: athlete || null,                     
+      posts: []
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Could not load your profile');
+  }
 });
+
 router.get("/feed", ensureAuth, postsController.getFeed);
 router.get("/login", authController.getLogin);
 router.post("/login", authController.postLogin);
 router.get("/logout", authController.logout);
 router.get("/signup", authController.getSignup);
 router.post("/signup", authController.postSignup);
-router.post("/profile-onboarding", onboardingAthlete.createAthlete);
-
-
+//router.get('/profile', ensureAuth, onboardingAthlete.getProfile);
+router.post('/profile-onboarding/profile',        ensureAuth, onboardingAthlete.createAthleteProfile);
+router.post('/profile-onboarding/background',     ensureAuth, onboardingAthlete.saveAthleteBackground);
+router.post('/profile-onboarding/goals',          ensureAuth, onboardingAthlete.saveAthleteGoals);
+router.post('/profile-onboarding/availability',  ensureAuth, onboardingAthlete.saveAthleteAvailability);
+router.post('/profile-onboarding/starting-point', ensureAuth, onboardingAthlete.saveStartingPoint);
 
 
 

@@ -1,4 +1,58 @@
 <section role="tabpanel" id="panel-availability" data-panel="availability" aria-labelledby="tab-availability" tabindex="0" hidden>
-          <h3 class="text-xl font-semibold">Availability and environment</h3>
-          <p class="mt-2 text-gray-600">Falta...................</p>
+    <h3 class="text-xl font-semibold">Build your training week</h3>
+    <form id="availability-form" method="POST" class="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 md:p-5">
+        <section>
+            <label for="daysPerWeek" class="mb-1 block text-sm font-medium text-gray-700">Discipline</label>
+        <select name="daysPerWeek" id="daysPerWeek" required
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+          <option value="">Please choose an option</option>
+          <option value="2">2 days per week</option>
+          <option value="3">3 days per week</option>
+          <option value="4">4 days per week</option>
+          <option value="5">5 days per week</option>
+          <option value="6">6 days per week</option>
+          </select>
+          <small class="mt-1 block text-sm text-red-600" data-error-for="role"></small>
+        </section>
+
+        <section>
+            <label for="minutesPerSession" class="mb-1 block text-sm font-medium text-gray-700">Level</label>
+            <select name="minutesPerSession" id="minutesPerSession" required
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+            <option value="">Please choose an option</option>
+            <option value="30">30 minutes</option>
+            <option value="45">45 minutes</option>
+            <option value="60">60 minutes</option>
+            <option value="75">75 minutes</option>
+            <option value="90">90 minutes</option>
+            </select>
+            <small class="mt-1 block text-sm text-red-600" data-error-for="language"></small>
+        </section>
+
+        <section>
+            <label for="trainingLocation" class="mb-1 block text-sm font-medium text-gray-700">Years training</label>
+            <select name="trainingLocation" id="trainingLocation" required
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+                <option value="">Please choose an option</option>
+                <option value="gym">Gym</option>
+                <option value="home">Home</option>
+                <option value="outdoors">Outdoors</option>
+                <option value="mixed">Mix of all</option>
+            </select>
+            <small class="mt-1 block text-sm text-red-600" data-error-for="unitSystem"></small>
+            </section>
+      
+              <!--Falta funcionalidad de back and continue-->
+               <section  class="w-full flex justify-between ">
+                <button type="button" id="starting-point-back"
+                    class="rounded-lg border border-gray-300 px-5 py-2.5 text-base font-medium text-gray-700 hover:border-red-900 hover:text-red-900">
+                    Back
+                </button>
+                <button type="submit"
+                  class="rounded-lg bg-red-900 px-4 py-2 font-medium text-white hover:bg-red-950 disabled:opacity-60">
+                  Continue
+                </button>
+              
+              </section>
+            </form>
 </section>
