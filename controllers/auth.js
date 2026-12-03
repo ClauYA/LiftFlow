@@ -113,8 +113,8 @@ exports.postSignup = (req, res, next) => {
         if (err) {
           return next(err);
         }
-        if(req.body.role==="Athlete"){
-          new Athlete.create({
+        if(req.body.role==="athlete"){
+           Athlete.create({
             user: saveUser._id 
           });
         }

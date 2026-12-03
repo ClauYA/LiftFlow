@@ -6,25 +6,25 @@
         <select name="daysPerWeek" id="daysPerWeek" required
                   class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
           <option value="">Please choose an option</option>
-          <option value="2">2 days per week</option>
-          <option value="3">3 days per week</option>
-          <option value="4">4 days per week</option>
-          <option value="5">5 days per week</option>
-          <option value="6">6 days per week</option>
+          <option value="2" <%= athlete?.availability?.daysPerWeek=== 2 ? "selected" : "" %>>2 days per week</option>
+          <option value="3" <%= athlete?.availability?.daysPerWeek=== 3 ? "selected" : "" %>>3 days per week</option>
+          <option value="4" <%= athlete?.availability?.daysPerWeek=== 4 ? "selected" : "" %>>4 days per week</option>
+          <option value="5"<%= athlete?.availability?.daysPerWeek=== 5 ? "selected" : "" %>>5 days per week</option>
+          <option value="6"<%= athlete?.availability?.daysPerWeek=== 6 ? "selected" : "" %>>6 days per week</option>
           </select>
           <small class="mt-1 block text-sm text-red-600" data-error-for="role"></small>
         </section>
 
         <section>
-            <label for="minutesPerSession" class="mb-1 block text-sm font-medium text-gray-700">Level</label>
+            <label for="minutesPerSession" class="mb-1 block text-sm font-medium text-gray-700">Minutes per Session</label>
             <select name="minutesPerSession" id="minutesPerSession" required
                   class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
             <option value="">Please choose an option</option>
-            <option value="30">30 minutes</option>
-            <option value="45">45 minutes</option>
-            <option value="60">60 minutes</option>
-            <option value="75">75 minutes</option>
-            <option value="90">90 minutes</option>
+            <option value="30" <%= athlete?.availability?.minutesPerSession=== 30 ? "selected" : "" %>>30 minutes</option>
+            <option value="45" <%= athlete?.availability?.minutesPerSession=== 45 ? "selected" : "" %>>45 minutes</option>
+            <option value="60" <%= athlete?.availability?.minutesPerSession=== 60 ? "selected" : "" %>>60 minutes</option>
+            <option value="75" <%= athlete?.availability?.minutesPerSession=== 75 ? "selected" : "" %>>75 minutes</option>
+            <option value="90" <%= athlete?.availability?.minutesPerSession=== 90 ? "selected" : "" %>>90 minutes</option>
             </select>
             <small class="mt-1 block text-sm text-red-600" data-error-for="language"></small>
         </section>
@@ -34,10 +34,10 @@
             <select name="trainingLocation" id="trainingLocation" required
                   class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
                 <option value="">Please choose an option</option>
-                <option value="gym">Gym</option>
-                <option value="home">Home</option>
-                <option value="outdoors">Outdoors</option>
-                <option value="mixed">Mix of all</option>
+                <option value="gym" <%= athlete?.availability?.trainingLocation=== "gym" ? "selected" : "" %>>Gym</option>
+                <option value="home" <%= athlete?.availability?.trainingLocation=== "home" ? "selected" : "" %>>Home</option>
+                <option value="outdoors" <%= athlete?.availability?.trainingLocation=== "outdoors" ? "selected" : "" %>>Outdoors</option>
+                <option value="mixed" <%= athlete?.availability?.trainingLocation=== "mixed" ? "selected" : "" %>>Mix of all</option>
             </select>
             <small class="mt-1 block text-sm text-red-600" data-error-for="unitSystem"></small>
             </section>

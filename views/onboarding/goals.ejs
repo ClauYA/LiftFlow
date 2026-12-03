@@ -7,10 +7,10 @@
                 <select name="primary" id="primary" required
                   class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
                   <option value="">Please choose an option</option>
-                  <option value="Build-Muscle">Build Muscle</option>
-                  <option value="Improve-Streigth">Improve Streigth</option>
-                  <option value="Body-Composition">Change Body composition</option>
-                  <option value="Improve-Consistency">Improve Consistency</option>
+                  <option value="Build-Muscle" <%= athlete?.goals?.primary=== "Build-Muscle" ? "selected" : "" %>>Build Muscle</option>
+                  <option value="Improve-Streigth" <%= athlete?.goals?.primary=== "Improve-Streigth" ? "selected" : "" %>>Improve Streigth</option>
+                  <option value="Body-Composition" <%= athlete?.goals?.primary=== "Body-Composition" ? "selected" : "" %>>Change Body composition</option>
+                  <option value="Improve-Consistency" <%= athlete?.goals?.primary=== "Improve-Consistency" ? "selected" : "" %>>Improve Consistency</option>
                 </select>
                 <small class="mt-1 block text-sm text-red-600" data-error-for="role"></small>
               </section>
@@ -21,13 +21,16 @@
 
                 <section class="flex gap-2">
                   <label class="cursor-pointer">
-                    <input type="radio" name="wantToCompete" value="true" required class="peer sr-only">
+                    <input type="radio" name="wantToCompete" value="true" required class="peer sr-only"
+                    <%= athlete?.goals?.wantToCompete=== true ? "checked" : "" %>>
+                    
                     <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
                                 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
                                 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Yes</span>
                   </label>
                   <label class="cursor-pointer">
-                    <input type="radio" name="wantToCompete" value="false" class="peer sr-only">
+                    <input type="radio" name="wantToCompete" value="false" class="peer sr-only"
+                    <%= athlete?.goals?.wantToCompete=== false ? "checked" : "" %>>
                     <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
                                 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
                                 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">No</span>
@@ -44,13 +47,8 @@
                         <label for="targetDate" class="block mb-2 text-sm font-medium text-gray-900">
                           Select an aprox date
                         </label>
-                        <input
-                          type="date"
-                          id="targetDate"
-                          name="targetDate"
-                          min="2026-01-01"
-                          max="2028-12-31"
-                          required
+                        <input type="date" id="targetDate" name="targetDate" min="2026-01-01" max="2028-12-31"
+                          value="<%= athlete?.goals?.targetDate ? athlete?.goals?.targetDate.toISOString().split('T')[0]:'' %>"
                           class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                         />
                       </div>
@@ -58,7 +56,7 @@
                      
                       <textarea name="competitionNotes" id="competitionNotes" rows="3" maxlength="300" data-reveal-required
                         placeholder="e.g. Yes this is going to be my first show ever idk where tho"
-                        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"></textarea>
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= athlete?.goals?.competitionNotes ? "selected" : "" %></textarea>
                       <small class="mt-1 block text-sm text-red-600" data-error-for="injuryNotes"></small>
                       
                     </section>

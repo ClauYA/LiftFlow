@@ -6,9 +6,9 @@
                 <select name="discipline" id="discipline" required
                   class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
                   <option value="">Please choose an option</option>
-                  <option value="Bodybuilding">Bodybuilding</option>
-                  <option value="Powerlifting">Powerlifting</option>
-                  <option value="Powerbuilding">Powerbuilding</option>
+                  <option <%= athlete?.background?.discipline== "Bodybuilding" ? "selected" : "" %> value="Bodybuilding">Bodybuilding</option>
+                  <option <%= athlete?.background?.discipline== "Powerlifting" ? "selected" : "" %> value="Powerlifting">Powerlifting</option>
+                  <option <%= athlete?.background?.discipline== "Powerbuilding" ? "selected" : "" %> value="Powerbuilding">Powerbuilding</option>
                 </select>
                 <small class="mt-1 block text-sm text-red-600" data-error-for="role"></small>
               </section>
@@ -18,9 +18,9 @@
                 <select name="level" id="level" required
                   class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
                   <option value="">Please choose an option</option>
-                  <option value="Beginner">Beginner</option>
-                  <option value="Intermediate">Intermediate</option>
-                  <option value="Advanced">Advanced</option>
+                  <option <%= athlete?.background?.level== "Beginner" ? "selected" : "" %> value="Beginner">Beginner</option>
+                  <option <%= athlete?.background?.level== "Intermediate" ? "selected" : "" %> value="Intermediate">Intermediate</option>
+                  <option <%= athlete?.background?.level== "Advanced" ? "selected" : "" %> value="Advanced">Advanced</option>
                 </select>
                 <small class="mt-1 block text-sm text-red-600" data-error-for="language"></small>
               </section>
@@ -30,21 +30,21 @@
                 <select name="yearsTraining" id="yearsTraining" required
                   class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
                   <option value="">Please choose an option</option>
-                  <option value="0">Less than 1 year</option>
-                  <option value="1">1-2 years</option>
-                  <option value="3">3-4 years</option>
-                  <option value="5">5+ years</option>
+                  <option <%= athlete?.background?.yearsTraining=== 0 ? "selected" : "" %> value="0">Less than 1 year</option>
+                  <option <%= athlete?.background?.yearsTraining=== 1 ? "selected" : "" %> value="1">1-2 years</option>
+                  <option <%= athlete?.background?.yearsTraining=== 3 ? "selected" : "" %> value="3">3-4 years</option>
+                  <option <%= athlete?.background?.yearsTraining=== 5 ? "selected" : "" %> value="5">5+ years</option>
                 </select>
-                <small class="mt-1 block text-sm text-red-600" data-error-for="unitSystem"></small>
+                <small class="mt-1 block text-sm text-red-600" data-error-for="yearsTraining"></small>
               </section>
               <section>
                 <label for="hasCoach" class="mb-1 block text-sm font-medium text-gray-700">Are you working with a coach?</label>
                 <select name="hasCoach" id="hasCoach" required
                   class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
                   <option value="">Please choose an option</option>
-                  <option value="Yes">Yes, I have a coach</option>
-                  <option value="No">No, I'm training on my own</option>
-                  <option value="Looking">No, I'm looking for a coach</option>
+                  <option <%= athlete?.background?.hasCoach== "Yes" ? "selected" : "" %> value="Yes">Yes, I have a coach</option>
+                  <option <%= athlete?.background?.hasCoach== "No" ? "selected" : "" %> value="No">No, I'm training on my own</option>
+                  <option <%= athlete?.background?.hasCoach== "Looking" ? "selected" : "" %> value="Looking">No, I'm looking for a coach</option>
                 </select>
                 <small class="mt-1 block text-sm text-red-600" data-error-for="role"></small>
               </section>
@@ -53,13 +53,13 @@
 
                 <section class="flex gap-2">
                   <label class="cursor-pointer">
-                    <input type="radio" name="hasInjuries" value="true" required class="peer sr-only">
+                    <input <%= athlete?.background?.hasInjuries===true ? "checked" : "" %> type="radio" name="hasInjuries" value="true" required class="peer sr-only">
                     <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
                                 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
                                 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Yes</span>
                   </label>
                   <label class="cursor-pointer">
-                    <input type="radio" name="hasInjuries" value="false" class="peer sr-only">
+                    <input <%= athlete?.background?.hasInjuries===false ? "checked" : "" %> type="radio" name="hasInjuries" value="false" class="peer sr-only">
                     <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
                                 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
                                 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">No</span>
@@ -75,7 +75,7 @@
                       <label for="injuryNotes" class="mb-1 block text-sm font-medium text-gray-700">Tell us about it</label>
                       <textarea name="injuryNotes" id="injuryNotes" rows="3" maxlength="300" data-reveal-required
                         placeholder="e.g. Mild pain in my right knee when squatting"
-                        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"></textarea>
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= athlete?.background?.injuryNotes ? "selected" : "" %></textarea>
                       <small class="mt-1 block text-sm text-red-600" data-error-for="injuryNotes"></small>
                     </section>
                   </section>

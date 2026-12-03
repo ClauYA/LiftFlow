@@ -1,12 +1,14 @@
 let cached = { token: null, expiresAt: 0 };
-
+//comunicacion servidor a servidor desde las credenciales de mi cuenta
+//con Oauth2 de fat secret
 async function getToken() {
-  if (cached.token && Date.now() < cached.expiresAt) return cached.token;
-
+  if (cached.token && Date.now() < cached.expiresAt) 
+    return cached.token;
+  //codificacion en base 64, base estandar de autorization
   const basic = Buffer.from(
     `${process.env.FATSECRET_CLIENT_ID}:${process.env.FATSECRET_CLIENT_SECRET}`
   ).toString('base64');
-
+  //pedimos el token
   const res = await fetch('https://oauth.fatsecret.com/connect/token', {
     method: 'POST',
     headers: {
@@ -16,12 +18,13 @@ async function getToken() {
     body: new URLSearchParams({ grant_type: 'client_credentials', scope: 'basic' })
   });
   if (!res.ok) throw new Error(`FatSecret token error (${res.status})`);
-
+  //guardamos el token
   const data = await res.json();
   cached = { token: data.access_token, expiresAt: Date.now() + (data.expires_in - 60) * 1000 };
   return cached.token;
 }
 
+//llamamaos al API con el token q tenemos guardado
 async function searchFoods(query, page = 0) {
   const token = await getToken();
 
@@ -32,10 +35,11 @@ async function searchFoods(query, page = 0) {
       'Content-Type': 'application/x-www-form-urlencoded'
     },
     body: new URLSearchParams({
+      //endopoint
       method: 'foods.search',
       search_expression: query,
       page_number: String(page),
-      max_results: '20',
+      max_results: '10',
       format: 'json'
     })
   });

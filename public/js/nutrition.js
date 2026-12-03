@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-//CURRENT DATE  
+//current date on the top 
 function getTodayLocal() {
   const d = new Date();
   const yyyy = d.getFullYear();
@@ -30,16 +30,14 @@ function getTodayLocal() {
   const dd = String(d.getDate()).padStart(2, "0");
   return `${yyyy}-${mm}-${dd}`;
 }
-
 function setDateInputToToday() {
   const input = document.getElementById("date");
   if (!input) return;
   input.value = getTodayLocal();
 }
-
 setDateInputToToday();
 
-//APIIIII FAT SECRET
+//API Fat Secret
 console.log('1. script cargado');
 
 input.addEventListener('input', function () {

@@ -9,6 +9,10 @@ const AthleteSchema = new Schema({
     unique: true 
   },
   account: {
+    birthdayDate: {
+    type: Date,
+    required: function(){return this.registration === 'completed'}, 
+    },
     language:   { 
       type: String, 
       enum: ['English', 'Spanish'] ,
@@ -51,7 +55,6 @@ const AthleteSchema = new Schema({
     } 
 
   },
-
   goals: {
     primary:    { 
       type: String, 
@@ -65,36 +68,88 @@ const AthleteSchema = new Schema({
     targetDate: {
     type: Date,
     min: [() => new Date(), 'Pick a date in the future'],
-    required: function(){return this.registration === 'completed'}, 
+    required: function(){return this.registration === 'completed' && this.goals.wantToCompete === true;}, 
     },
     competitionNotes: {
       type: String,
       trim: true,
       maxlength: [300, 'Keep it under 300 characters'],
-      required: function(){return this.registration === 'completed'}, 
+      required: function(){return this.registration === 'completed' && this.goals.wantToCompete === true;}, 
     } 
   },
-
   availability: {
-    daysPerWeek:        { type: Number, min: 1, max: 7 },
-    minutesPerSession:  { type: Number, min: 10, max: 240 },
-    trainingLocation:   { type: String, enum: ['gym', 'home', 'outdoors', 'mixed'] },
-    
+    daysPerWeek: { 
+      type: Number,
+       min: 1,
+        max: 7 
+      },
+    minutesPerSession: { 
+      type: Number, 
+      min: 10, 
+      max: 240 
+    },
+    trainingLocation: { 
+      type: String, 
+      enum: ['gym', 'home', 'outdoors', 'mixed'] 
+    },
   },
-
   startingPoint: {
-    heightCm:  { type: Number, min: 50, max: 260 },
-    weightKg:  { type: Number, min: 20, max: 400 },
-    birthDate: Date
+    heightCm: { 
+      type: Number, 
+      min: 50, 
+      max: 260 
+    },
+    weightKg: { 
+      type: Number, 
+      min: 20, 
+      max: 400 
+    },
+    measurementsCm: {
+      neck: Number, 
+      leftArm: Number, 
+      rightArm: Number,
+      waist: Number, 
+      hips: Number,
+      leftThigh: Number,
+      rightThigh: Number, 
+      calves: Number
+    },
+    photos: {
+      front: { 
+        cloudinaryId: {
+          type: String
+        }
+      },
+    },
+    cloudinaryId: {
+    type: String,
+    require: true,
+    },
   },
 
   nutrition: {
-    diet:         { type: String, enum: ['none', 'vegetarian', 'vegan', 'keto', 'other'] },
-    mealsPerDay:  { type: Number, min: 1, max: 8 },
-    restrictions: { type: String, maxlength: 300 }
+    diet:         { 
+      type: String, 
+      enum: ['none', 'vegetarian', 'vegan', 'keto', 'other'] 
+    },
+    mealsPerDay:  { 
+      type: Number, 
+      min: 1, max: 8 
+    },
+    restrictions: { 
+      type: String, 
+      maxlength: 300
+     }
   },
-
-  registration: {type: String, enum: ['not started','in progress', 'completed']},
+  onboarding: {
+    currentStep: {
+      type: String,
+      enum: ['account', 'discipline', 'goals', 'availability', 'starting-point', 'nutrition', 'review'],
+      default: 'account'
+    }
+  },
+  registration: {
+    type: String, enum: ['not started','in progress', 'completed']},
 }, { timestamps: true });
 
 module.exports = mongoose.model('Athlete', AthleteSchema);

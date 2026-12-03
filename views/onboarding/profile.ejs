@@ -17,13 +17,21 @@
                 <input type="text" value="<%= user.userName %>" disabled
                   class="w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-base text-gray-500">
               </div>
+              <div class="max-w-sm">
+                <label for="birthdayDate" class="block mb-2 text-sm font-medium text-gray-900">
+                  Select birthday date
+                </label>
+                <input type="date" id="birthdayDate" name="birthdayDate" max="2025-12-31" required
+                    value="<%= athlete?.account?.birthdayDate ? athlete?.account?.birthdayDate.toISOString().split('T')[0]:'' %>"
+                          class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"/>
+              </div>
               <div>
-                <label for="language" class="mb-1 block text-sm font-medium text-gray-700">Language</label>
+                <label for="language" class="mb-1 block text-sm font-medium text-gray-700">Language </label>
                 <select name="language" id="language" required
                   class="w-full rounded-lg border border-gray-300 px-3 py-2 text-base focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
-                  <option value="">Please choose an option</option>
-                  <option value="English">English</option>
-                  <option value="Spanish">Spanish</option>
+                  <option value="">Please choose an option</option >
+                  <option <%= athlete?.account?.language== "English" ? "selected" : "" %> value="English">English</option>
+                  <option <%= athlete?.account?.language== "Spanish" ? "selected" : "" %> value="Spanish">Spanish</option>
                 </select>
                 <small class="mt-1 block text-sm text-red-600" data-error-for="language"></small>
               </div>
@@ -33,13 +41,14 @@
 
                 <div class="flex gap-2">
                   <label class="flex-1 cursor-pointer md:flex-none">
-                    <input type="radio" name="unitSystem" value="Metric" required class="peer sr-only">
+                    <input <%= athlete?.account?.unitSystem=="Metric" ? "checked" : "" %> type="radio" name="unitSystem" value="Metric" required class="peer sr-only">
                     <span class="block rounded-lg border border-gray-300 px-4 py-2 text-center text-sm text-gray-700 hover:bg-gray-50
                                 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
                                 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Metric</span>
                   </label>
                   <label class="flex-1 cursor-pointer md:flex-none">
-                    <input type="radio" name="unitSystem" value="Imperial" class="peer sr-only">
+                    <input type="radio" name="unitSystem" value="Imperial" class="peer sr-only"
+                    <%= athlete?.account?.unitSystem=="Imperial" ? "checked" : "" %>>
                     <span class="block rounded-lg border border-gray-300 px-4 py-2 text-center text-sm text-gray-700 hover:bg-gray-50
                                 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
                                 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Imperial</span>
