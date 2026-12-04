@@ -93,40 +93,6 @@ const AthleteSchema = new Schema({
       enum: ['gym', 'home', 'outdoors', 'mixed'] 
     },
   },
-  startingPoint: {
-    heightCm: { 
-      type: Number, 
-      min: 50, 
-      max: 260 
-    },
-    weightKg: { 
-      type: Number, 
-      min: 20, 
-      max: 400 
-    },
-    measurementsCm: {
-      neck: Number, 
-      leftArm: Number, 
-      rightArm: Number,
-      waist: Number, 
-      hips: Number,
-      leftThigh: Number,
-      rightThigh: Number, 
-      calves: Number
-    },
-    photos: {
-      front: { 
-        cloudinaryId: {
-          type: String
-        }
-      },
-    },
-    cloudinaryId: {
-    type: String,
-    require: true,
-    },
-  },
-
   nutrition: {
     diet:         { 
       type: String, 

@@ -1,4 +1,97 @@
 <div role="tabpanel" id="panel-nutrition" data-panel="nutrition" aria-labelledby="tab-nutrition" tabindex="0" hidden>
-    <h3 class="text-xl font-semibold">Nutrition</h3>
-    <p class="mt-2 text-gray-600">Falta...................</p>
+    <h3 class="text-xl font-semibold">Nutrition Preferences</h3>
+    <form id="background-form" method="POST" class="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 md:p-5">
+              <section>
+                <label for="discipline" class="mb-1 block text-sm font-medium text-gray-700">Discipline</label>
+                <select name="discipline" id="discipline" required
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+                  <option value="">Please choose an option</option>
+                  <option <%= athlete?.background?.discipline== "Bodybuilding" ? "selected" : "" %> value="Bodybuilding">Bodybuilding</option>
+                  <option <%= athlete?.background?.discipline== "Powerlifting" ? "selected" : "" %> value="Powerlifting">Powerlifting</option>
+                  <option <%= athlete?.background?.discipline== "Powerbuilding" ? "selected" : "" %> value="Powerbuilding">Powerbuilding</option>
+                </select>
+                <small class="mt-1 block text-sm text-red-600" data-error-for="role"></small>
+              </section>
+
+              <section>
+                <label for="level" class="mb-1 block text-sm font-medium text-gray-700">Level</label>
+                <select name="level" id="level" required
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+                  <option value="">Please choose an option</option>
+                  <option <%= athlete?.background?.level== "Beginner" ? "selected" : "" %> value="Beginner">Beginner</option>
+                  <option <%= athlete?.background?.level== "Intermediate" ? "selected" : "" %> value="Intermediate">Intermediate</option>
+                  <option <%= athlete?.background?.level== "Advanced" ? "selected" : "" %> value="Advanced">Advanced</option>
+                </select>
+                <small class="mt-1 block text-sm text-red-600" data-error-for="language"></small>
+              </section>
+
+              <section>
+                <label for="yearsTraining" class="mb-1 block text-sm font-medium text-gray-700">Years training</label>
+                <select name="yearsTraining" id="yearsTraining" required
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+                  <option value="">Please choose an option</option>
+                  <option <%= athlete?.background?.yearsTraining=== 0 ? "selected" : "" %> value="0">Less than 1 year</option>
+                  <option <%= athlete?.background?.yearsTraining=== 1 ? "selected" : "" %> value="1">1-2 years</option>
+                  <option <%= athlete?.background?.yearsTraining=== 3 ? "selected" : "" %> value="3">3-4 years</option>
+                  <option <%= athlete?.background?.yearsTraining=== 5 ? "selected" : "" %> value="5">5+ years</option>
+                </select>
+                <small class="mt-1 block text-sm text-red-600" data-error-for="yearsTraining"></small>
+              </section>
+              <section>
+                <label for="hasCoach" class="mb-1 block text-sm font-medium text-gray-700">Are you working with a coach?</label>
+                <select name="hasCoach" id="hasCoach" required
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+                  <option value="">Please choose an option</option>
+                  <option <%= athlete?.background?.hasCoach== "Yes" ? "selected" : "" %> value="Yes">Yes, I have a coach</option>
+                  <option <%= athlete?.background?.hasCoach== "No" ? "selected" : "" %> value="No">No, I'm training on my own</option>
+                  <option <%= athlete?.background?.hasCoach== "Looking" ? "selected" : "" %> value="Looking">No, I'm looking for a coach</option>
+                </select>
+                <small class="mt-1 block text-sm text-red-600" data-error-for="role"></small>
+              </section>
+              <fieldset>
+                <legend class="mb-1 block text-sm font-medium text-gray-700">Do you have any current injuries or limitations?</legend>
+
+                <section class="flex gap-2">
+                  <label class="cursor-pointer">
+                    <input <%= athlete?.background?.hasInjuries===true ? "checked" : "" %> type="radio" name="hasInjuries" value="true" required class="peer sr-only">
+                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Yes</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input <%= athlete?.background?.hasInjuries===false ? "checked" : "" %> type="radio" name="hasInjuries" value="false" class="peer sr-only">
+                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">No</span>
+                  </label>
+                </section>
+                <small class="mt-1 block text-sm text-red-600" data-error-for="hasInjuries"></small>
+
+                <!-- Se despliega solo con "Yes" -->
+                <section data-reveal-field="hasInjuries" data-reveal-value="true" inert
+                    class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out">
+                  <section class="-mx-1 overflow-hidden px-1">
+                    <section class="pt-3">
+                      <label for="injuryNotes" class="mb-1 block text-sm font-medium text-gray-700">Tell us about it</label>
+                      <textarea name="injuryNotes" id="injuryNotes" rows="3" maxlength="300" data-reveal-required
+                        placeholder="e.g. Mild pain in my right knee when squatting"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= athlete?.background?.injuryNotes ? "selected" : "" %></textarea>
+                      <small class="mt-1 block text-sm text-red-600" data-error-for="injuryNotes"></small>
+                    </section>
+                  </section>
+                </section>
+              </fieldset>
+              <!--Falta funcionalidad de back and continue-->
+               <section  class="w-full flex justify-between ">
+                <button type="button" id="starting-point-back"
+                  class="rounded-lg border border-gray-300 px-5 py-2.5 text-base font-medium text-gray-700 hover:border-red-900 hover:text-red-900">
+                  Back
+                </button>
+                <button type="submit"
+                  class="rounded-lg bg-red-900 px-4 py-2 font-medium text-white hover:bg-red-950 disabled:opacity-60">
+                  Continue
+                </button>
+              
+              </section>
+            </form>
 </div>

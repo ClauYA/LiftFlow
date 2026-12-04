@@ -1,5 +1,5 @@
 <%- include('partials/sidebar-athlete.ejs') -%>
- <main class="min-w-0 lg:ml-64">
+ <main class="min-w-0 lg:ml-64" data-current-step="<%= currentStep %>">
   <!--aqui me falta un if para mostrar el onboarding si no se llena el form y si ya esta lleno
   entonces mostrar el dashboard de resumen de todo-->
     <%- include('partials/tabs-onboarding-athlete.ejs') -%>

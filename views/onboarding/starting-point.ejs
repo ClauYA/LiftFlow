@@ -27,7 +27,7 @@
       <h3 class="text-xl font-semibold text-gray-900 md:text-2xl">Starting point</h3>
       
       <p class="mt-1 text-base text-gray-600">
-        Measurements in<strong id="unit-name" class="font-semibold text-gray-900"> cm and kg</strong>.
+        Measurements in<strong id="unit-name" class="font-semibold text-gray-900"> <%= labels.text %></strong>.
         You chose this in your profile step.
       </p>
     </section>
@@ -40,14 +40,14 @@
           <label for="height" class="mb-1 block text-sm font-medium text-gray-700">Height</label>
           <div class="relative">
             <input id="height" name="height" type="number" inputmode="decimal" step="0.1" min="0" data-kind="length" class="<%= inputClass %>">
-            <span data-unit="length" class="<%= unitClass %>">cm</span>
+            <span data-unit="length" class="<%= unitClass %>"><%= labels.length %></span>
           </div>
         </div>
         <div>
           <label for="weight" class="mb-1 block text-sm font-medium text-gray-700">Weight</label>
           <div class="relative">
             <input id="weight" name="weight" type="number" inputmode="decimal" step="0.1" min="0" data-kind="weight" class="<%= inputClass %>">
-            <span data-unit="weight" class="<%= unitClass %>">kg</span>
+            <span data-unit="weight" class="<%= unitClass %>"><%= labels.weight %></span>
           </div>
         </div>
       </div>
@@ -83,13 +83,27 @@
       <h4 id="photos-title" class="font-semibold text-gray-900">Progress photos</h4>
       <p class="mt-1 text-sm text-gray-600">Optional. They are private.</p>
       <section class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <% [['front', 'Front'], ['back', 'Back'], ['side', 'Side']].forEach(function (p) { %>
           <section>
-            <label for="photo-<%= p[0] %>" class="mb-1 block text-sm font-medium text-gray-700"><%= p[1] %></label>
-            <input id="photo-<%= p[0] %>" name="<%= p[0] %>" type="file" accept="image/*"
+            <label for="photo-front" class="mb-1 block text-sm font-medium text-gray-700">Front</label>
+            <input id="photo-front" name="photo-front" type="file" accept="image/*" data-preview="preview-front"
               class="block w-full text-sm text-gray-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-medium file:text-red-900 hover:file:bg-red-100">
-          </section>
-        <% }) %>
+            <img id="preview-front" alt="photo preview" hidden
+          class="mt-2 aspect-[3/4] w-full rounded-lg border border-gray-200 object-cover">
+            </section>
+           <section>
+            <label for="photo-back" class="mb-1 block text-sm font-medium text-gray-700">Back</label>
+            <input id="photo-back" name="photo-back" type="file" accept="image/*" data-preview="preview-back"
+              class="block w-full text-sm text-gray-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-medium file:text-red-900 hover:file:bg-red-100">
+            <img id="preview-back" alt="photo preview" hidden
+          class="mt-2 aspect-[3/4] w-full rounded-lg border border-gray-200 object-cover">
+            </section>
+           <section>
+            <label for="photo-side" class="mb-1 block text-sm font-medium text-gray-700">Side</label>
+            <input id="photo-side" name="photo-side" type="file" accept="image/*" data-preview="preview-side"
+              class="block w-full text-sm text-gray-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-medium file:text-red-900 hover:file:bg-red-100">
+            <img id="preview-side" alt="photo-preview" hidden
+          class="mt-2 aspect-[3/4] w-full rounded-lg border border-gray-200 object-cover">
+           </section>
       </section>
     </section>
 

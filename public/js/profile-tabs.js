@@ -3,8 +3,9 @@
 const tabs   = Array.from(document.querySelectorAll('[role="tab"]'));
 //lo mismo q role=tab pero con tabpanel
 const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
-
-
+//guardamos el data step del profile-athlete.ejs <main>
+const savedStep = document.querySelector('[data-current-step]').dataset.currentStep;
+if (savedStep) showTab(savedStep);
 
 //funcion q recibe el nombre del tab y un dato optional
 function showTab(id, focus) {
