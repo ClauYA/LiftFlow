@@ -5,7 +5,8 @@ const tabs   = Array.from(document.querySelectorAll('[role="tab"]'));
 const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
 //guardamos el data step del profile-athlete.ejs <main>
 const savedStep = document.querySelector('[data-current-step]').dataset.currentStep;
-if (savedStep) showTab(savedStep);
+const exists = tabs.some(function (tab) { return tab.dataset.tab === savedStep; });
+showTab(exists ? savedStep : 'account');
 
 //funcion q recibe el nombre del tab y un dato optional
 function showTab(id, focus) {
@@ -41,31 +42,46 @@ tabs.forEach(function (tab, i) {
 
 
 
-//condicional para injuries
-document.querySelectorAll('[data-reveal-field]').forEach(function (box) {
-  const form = box.closest('form');
-  const name = box.dataset.revealField;
-  const want = box.dataset.revealValue;
+//condicional para campos que se despliegan (injuries, competir -> deporte -> other)
+const revealBoxes = Array.from(document.querySelectorAll('[data-reveal-field]'));
 
-  function update() {
-    const field = form.elements[name];            
-    // sirve para select y para grupos de radios
-    const show  = !!field && field.value === want;
+// la caja esta abierta si su campo tiene el valor esperado
+function revealMatches(box) {
+  const field = box.closest('form').elements[box.dataset.revealField];
+  // sirve para select y para grupos de radios
+  return !!field && field.value === box.dataset.revealValue;
+}
+
+function updateReveals() {
+  // en orden del documento: primero la caja de afuera, luego la de adentro
+  revealBoxes.forEach(function (box) {
+    // solo se muestra si esta caja y todas las de afuera estan abiertas
+    let show = true;
+    for (let b = box; b; b = b.parentElement.closest('[data-reveal-field]')) {
+      if (!revealMatches(b)) { show = false; break; }
+    }
 
     box.classList.toggle('grid-rows-[1fr]', show);
     box.classList.toggle('grid-rows-[0fr]', !show);
     box.toggleAttribute('inert', !show);
 
     box.querySelectorAll('input, textarea, select').forEach(function (el) {
+      // los campos de una caja interna los maneja esa caja
+      if (el.closest('[data-reveal-field]') !== box) return;
       if (el.hasAttribute('data-reveal-required')) el.required = show;
-      if (!show) el.value = '';                   
-      // si cambia a "No", no viaja una nota vieja
+      if (!show) {
+        // si cambia a "No", no viaja un valor viejo
+        // en radios/checkbox se desmarca: borrar el value los romperia
+        if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+        else el.value = '';
+      }
     });
-  }
-
-  form.addEventListener('change', function (e) {
-    if (e.target.name === name) update();
   });
-  update();                                       
-  // estado inicial
+}
+
+const revealNames = new Set(revealBoxes.map(function (box) { return box.dataset.revealField; }));
+document.addEventListener('change', function (e) {
+  if (revealNames.has(e.target.name)) updateReveals();
 });
+// estado inicial
+updateReveals();

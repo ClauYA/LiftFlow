@@ -1,6 +1,8 @@
 const Athlete = require("../models/athlete");
 const units = require("../public/js/units");
 const CheckIn = require("../models/checkIn");
+const cloudinary = require("../middleware/cloudinary");
+
  //stepper para los tabs
 const STEPS = ['account', 'background', 'goals', 'availability', 'starting-point', 'nutrition', 'review'];
 
@@ -19,18 +21,42 @@ async function saveStep(userId, section) {
   }
   return next;
 }
+//Review Tab => revisa q todos los datos esten llenos
+function getStepsStatus(athlete, startingPoint) {
+  const a = athlete || {};
+  const steps = {
+    account: !!(a.account?.sex && a.account?.language && a.account?.unitSystem && a.account?.birthdayDate),
+    background: !!(a.background?.level && a.background?.hasCoach &&
+                  (a.background.hasCoach !== 'Yes' || a.background.coachEmail)),
+    goals: !!a.goals?.primary,
+    availability: !!(a.availability?.daysPerWeek && a.availability?.trainingLocation),
+    startingPoint: !!(startingPoint?.heightCm && startingPoint?.weightKg),
+    nutrition: !!(a.nutritionPreferences?.approach && a.nutritionPreferences?.dietType),
+  };
+  const allDone = Object.values(steps).every(Boolean);
+  return { steps, allDone };
+}
 
 module.exports = {
-   
+
     getMember: async (req, res) => {
       if (req.user.role === 'athlete') {
       const athlete = await Athlete.findOne({ user: req.user._id }).lean();
 
       //new athlete
-      const account     = (athlete && athlete.account) || {};
-      const currentStep = (athlete && athlete.onboarding && athlete.onboarding.currentStep) || 'account';
+      const account     = athlete?.account || {};
+      const currentStep =  athlete?.onboarding?.currentStep || 'account';
       //saving the unitsystem from DB
-      const unitSytemDB = athlete.unitSystem || "Metric"
+      // el unitSystem vive dentro de account
+      const unitSytemDB = account.unitSystem || "Metric"
+
+      //checkIn inicial del atleta q es el startingPoint
+      const startingPoint = athlete
+        ? await CheckIn.findOne({ athlete: athlete._id, kind: 'startingPoint' }).lean()
+        : null;
+
+      //mandamos los steps completed
+      const { steps, allDone } = getStepsStatus(athlete, startingPoint); 
 
       return res.render('profile-athlete.ejs', {
         user: req.user,
@@ -38,8 +64,13 @@ module.exports = {
         //sending the unitSystem to the method in units
         unitSytemDB,
         labels: units.unitLabels(unitSytemDB),
+        // para mostrar en el ejs lo guardado en cm/kg en la unidad del atleta
+        units,
         account,
         currentStep,
+        startingPoint,
+        steps,
+        allDone
         
         });
       }
@@ -54,7 +85,7 @@ module.exports = {
             { runValidators : true }
 
         );
-        const next = STEPS[STEPS.indexOf(section) + 1];
+        const next = await saveStep(req.user.id, 'account');
         res.json({ ok: true, next });
         //res.status(200).json(result)
       } catch (err) {
@@ -64,7 +95,7 @@ module.exports = {
 
     },
 
-     saveAthleteBackground: async (req, res) => {
+    saveAthleteBackground: async (req, res) => {
       try {
         await Athlete.findOneAndUpdate(
             {user: req.user.id},
@@ -72,7 +103,7 @@ module.exports = {
             { runValidators : true }
 
         );
-        const next = STEPS[STEPS.indexOf(section) + 1];
+        const next = await saveStep(req.user.id, 'background');
         res.json({ ok: true, next });
         //res.status(200).json(result)
       } catch (err) {
@@ -80,6 +111,7 @@ module.exports = {
         res.status(500).json("Could not create the profile: " + err.message);
       }
     },
+
     saveAthleteGoals: async (req, res) => {
       try {
         await Athlete.findOneAndUpdate(
@@ -88,7 +120,7 @@ module.exports = {
             { runValidators : true }
 
         );
-        const next = STEPS[STEPS.indexOf(section) + 1];
+        const next = await saveStep(req.user.id, 'goals');
         res.json({ ok: true, next });
         //res.status(200).json(result)
       } catch (err) {
@@ -96,6 +128,7 @@ module.exports = {
         res.status(500).json("Could not create the profile: " + err.message);
       }
     },
+
     saveAthleteAvailability: async (req, res) => {
       try {
         await Athlete.findOneAndUpdate(
@@ -104,7 +137,7 @@ module.exports = {
             { runValidators : true }
 
         );
-        const next = STEPS[STEPS.indexOf(section) + 1];
+        const next = await saveStep(req.user.id, 'availability');
         res.json({ ok: true, next });
         //res.status(200).json(result)
       } catch (err) {
@@ -112,27 +145,48 @@ module.exports = {
         res.status(500).json("Could not create the profile: " + err.message);
       }
     },
+
     saveStartingPoint: async (req, res) => {
+      console.log(req.file,req.files)
+      console.log(req.body)
       try {
+        // Upload image to cloudinary
+        
+        const [front, back, side] = await Promise.all([
+              req.files.frontPhoto ? cloudinary.uploader.upload(req.files.frontPhoto[0].path, { folder: 'liftflow/check-ins' }) : null,
+              req.files.backPhoto  ? cloudinary.uploader.upload(req.files.backPhoto[0].path,  { folder: 'liftflow/check-ins' }) : null,
+              req.files.sidePhoto  ? cloudinary.uploader.upload(req.files.sidePhoto[0].path,  { folder: 'liftflow/check-ins' }) : null,
+            ]);
+        //const result = await cloudinary.uploader.upload(req.file.path);
         //buscamos al atleta
         const athlete = await Athlete.findOne({ user: req.user.id }).lean();
-        const unitSytemDB = athlete.unitSystem || "Metric"
-        const sp = req.body.startingPoint;
+        // el unitSystem vive dentro de account
+        const unitSytemDB = athlete?.account?.unitSystem || "Metric"
 
         const names = ['neck', 'leftArm', 'rightArm', 'waist', 'hips', 'leftThigh', 'rightThigh', 'calves'];
         const measurementsCm = {};
         names.forEach(function (name) {
-        measurementsCm[name] = units.lengthToCm(sp[name], unitSytemDB);
+        measurementsCm[name] = units.lengthToCm(req.body[name], unitSytemDB);
         });
 
-        
         await CheckIn.findOneAndUpdate(
           { athlete: athlete._id, kind: 'startingPoint' },
           {
             $set: {
-              heightCm: units.lengthToCm(sp.height, unitSytemDB),
-              weightKg: units.weightToKg(sp.weight, unitSytemDB),
-              measurementsCm
+              // los inputs del form se llaman heightCm y weightKg
+              heightCm: units.lengthToCm(req.body.heightCm, unitSytemDB),
+              weightKg: units.weightToKg(req.body.weightKg, unitSytemDB),
+              measurementsCm,
+              bodyFatSelfEstimate: req.body.bodyFatSelfEstimate,
+              frontPhoto: { 
+                url:front.secure_url, 
+                cloudinaryId:front.public_id },
+              backPhoto: { 
+                url:back.secure_url, 
+                cloudinaryId:back.public_id },
+              sidePhoto: { 
+                url:side.secure_url, 
+                cloudinaryId:side.public_id }
             }
           },
           { upsert: true, runValidators: true }
@@ -143,6 +197,52 @@ module.exports = {
         console.log(err);
         res.status(500).json("Could not create the section: " + err.message);
       }
-    }
+    },
+
+    saveAthleteNutritionPreferences: async (req, res) => {
+      try {
+        await Athlete.findOneAndUpdate(
+            {user: req.user.id},
+            {$set: { nutritionPreferences: req.body.nutritionPreferences } }, // ya no mando todo el body ...req.body
+            { runValidators : true }
+
+        );
+        const next = await saveStep(req.user.id, 'nutrition');
+        res.json({ ok: true, next });
+        //res.status(200).json(result)
+      } catch (err) {
+        console.log(err);
+        res.status(500).json("Could not create the profile: " + err.message);
+      }
+    },
+    saveReview: async (req, res) => {
+      try {
+        const athlete = await Athlete.findOne({ user: req.user.id }); 
+        const startingPoint = await CheckIn.findOne({ athlete: athlete._id, kind: 'startingPoint' }).lean();
+
+        const { allDone } = getStepsStatus(athlete, startingPoint);
+        if (!allDone) {
+          return res.status(400).json({ error: 'Complete all the steps first' });
+        }
+
+        const hasCoach = athlete.background.hasCoach;
+        if (hasCoach === 'Yes') {
+          athlete.plan = { source: 'coach', status: 'waiting-coach', requestedAt: new Date() };
+          // después: mandar email a athlete.background.coachEmail
+        } else if (hasCoach === 'Looking') {
+          athlete.plan = { source: 'auto', status: 'temporary', requestedAt: new Date() };
+        } else {
+          athlete.plan = { source: 'auto', status: 'estimated', requestedAt: new Date() };
+        }
+
+        athlete.registration = 'completed';
+        await athlete.save();
+        res.json({ ok: true, plan: athlete.plan });
+      } catch (err) {
+        console.log(err);
+        res.status(400).json({ error: err.message });
+      }
+    },
+
 
 }

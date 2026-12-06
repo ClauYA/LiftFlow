@@ -6,6 +6,7 @@ const postsController = require("../controllers/posts");
 const { ensureAuth, ensureGuest } = require("../middleware/auth");
 const { searchFoods } = require('../middleware/fatsecret');
 const onboardingAthlete = require("../controllers/onboarding-athlete");
+const upload = require("../middleware/multer");
 
 
 //Main Routes - simplified for now
@@ -23,9 +24,13 @@ router.post('/profile-onboarding/profile',        ensureAuth, onboardingAthlete.
 router.post('/profile-onboarding/background',     ensureAuth, onboardingAthlete.saveAthleteBackground);
 router.post('/profile-onboarding/goals',          ensureAuth, onboardingAthlete.saveAthleteGoals);
 router.post('/profile-onboarding/availability',  ensureAuth, onboardingAthlete.saveAthleteAvailability);
-//router.get('/api/athlete', ensureAuth, onboardingAthlete.getAthlete);
-router.post('/profile-onboarding/starting-point', ensureAuth, onboardingAthlete.saveStartingPoint);
-
+router.post('/profile-onboarding/starting-point', upload.fields([
+  { name: 'frontPhoto', maxCount: 1 },
+  { name: 'backPhoto',  maxCount: 1 },
+  { name: 'sidePhoto',  maxCount: 1 },
+]), ensureAuth, onboardingAthlete.saveStartingPoint);
+router.post('/profile-onboarding/nutrition-preferences', ensureAuth, onboardingAthlete.saveAthleteNutritionPreferences);
+router.post('/profile-onboarding/review', ensureAuth, onboardingAthlete.saveReview);
 
 
 router.get('/nutrition', ensureAuth, (req, res) => {

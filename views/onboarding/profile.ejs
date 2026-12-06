@@ -6,7 +6,6 @@
             <form id="account-form" method="POST"
               class="mx-auto mt-4 grid w-full max-w-md grid-cols-1 gap-4 md:max-w-3xl md:grid-cols-2 md:gap-x-6
               rounded-2xl border border-gray-200 bg-white p-4 md:p-5">
-
               <div>
                 <label class="mb-1 block text-sm font-medium text-gray-700">Email</label>
                 <input type="text" value="<%= user.email %>" disabled
@@ -25,6 +24,25 @@
                     value="<%= athlete?.account?.birthdayDate ? athlete?.account?.birthdayDate.toISOString().split('T')[0]:'' %>"
                           class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"/>
               </div>
+              <fieldset >
+                <legend class="mb-1 block text-sm font-medium text-gray-700">Sex</legend>
+                <div class="flex gap-2">
+                  <label class="flex-1 cursor-pointer md:flex-none">
+                    <input <%= athlete?.account?.sex=="Female" ? "checked" : "" %> type="radio" name="sex" value="Female" required class="peer sr-only">
+                    <span class="block rounded-lg border border-gray-300 px-4 py-2 text-center text-sm text-gray-700 hover:bg-gray-50
+                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Female</span>
+                  </label>
+                  <label class="flex-1 cursor-pointer md:flex-none">
+                    <input type="radio" name="sex" value="Masculine" class="peer sr-only"
+                    <%= athlete?.account?.sex=="Masculine" ? "checked" : "" %>>
+                    <span class="block rounded-lg border border-gray-300 px-4 py-2 text-center text-sm text-gray-700 hover:bg-gray-50
+                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Masculine</span>
+                  </label>
+                </div>
+                <small class="mt-1 block text-sm text-red-600" data-error-for="unitSystem"></small>
+              </fieldset>
               <div>
                 <label for="language" class="mb-1 block text-sm font-medium text-gray-700">Language </label>
                 <select name="language" id="language" required
@@ -35,8 +53,8 @@
                 </select>
                 <small class="mt-1 block text-sm text-red-600" data-error-for="language"></small>
               </div>
-
-              <fieldset class="md:col-span-2">
+          
+              <fieldset>
                 <legend class="mb-1 block text-sm font-medium text-gray-700">Preferred unit system</legend>
 
                 <div class="flex gap-2">

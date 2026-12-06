@@ -4,7 +4,8 @@ const continueNextTabbg = document.getElementById('background-form');
 const continueNextTabGoals = document.getElementById('goals-form');
 const continueNextTabAvailability = document.getElementById('availability-form');
 const continueNextTabStartingPoint = document.getElementById('starting-point-form');
-
+const continueNextTabNutritionPref = document.getElementById('nutrition-pref-form');
+const reviewForm = document.getElementById('review-form');
 
 
 continueNextTab.addEventListener('submit',(e)=>{
@@ -135,7 +136,7 @@ continueNextTabStartingPoint.addEventListener('submit',(e)=>{
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     const data = Object.fromEntries(form)
-    sendStartingPoint(data);
+    sendStartingPoint(form);
 })
 
 function sendStartingPoint(data){
@@ -143,14 +144,7 @@ function sendStartingPoint(data){
     try {
         const res  = fetch('/profile-onboarding/starting-point', { 
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-               
-            },
-            body : JSON.stringify({
-                ...
-                 { startingPoint: data }
-            })
+            body : data
             
         }).then(res =>{
                 return res.json()
@@ -163,8 +157,47 @@ function sendStartingPoint(data){
         console.log(err)
     }
 }    
+continueNextTabNutritionPref.addEventListener('submit',(e)=>{
+    e.preventDefault()
+    const form = new FormData(e.currentTarget)
+    const data = Object.fromEntries(form)
+    sendNutritionPref(data);
+})
 
-//Working with the photos
+function sendNutritionPref(data){
+    console.log(data)
+    try {
+        const res  = fetch('/profile-onboarding/nutrition-preferences', { 
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body : JSON.stringify({
+                ...
+                 { nutritionPreferences: data }
+            })
+            
+        }).then(res =>{
+                return res.json()
+            })
+            .then(data => {
+                console.log(data)
+                document.getElementById("tab-review").click();
+            })}
+    catch(err){
+        console.log(err)
+    }
+}
+reviewForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  fetch('/profile-onboarding/review', { method: 'POST' })
+    .then(res => res.json())
+    .then(data => {
+      console.log(data);
+      if (data.error) { alert(data.error); return; }
+      // aquí rediriges a la página del plan cuando exista
+    })
+    .catch(err => console.log(err));
+});
+//Working with the photos for the preview
 document.querySelectorAll('input[type="file"][data-preview]').forEach(function (input) {
   const img = document.getElementById(input.dataset.preview);
 
@@ -191,3 +224,4 @@ document.querySelectorAll('input[type="file"][data-preview]').forEach(function (
     img.hidden = false;
   });
 });
+

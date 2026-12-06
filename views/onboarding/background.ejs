@@ -37,6 +37,74 @@
                 </select>
                 <small class="mt-1 block text-sm text-red-600" data-error-for="yearsTraining"></small>
               </section>
+              <fieldset>
+                <legend class="mb-1 block text-sm font-medium text-gray-700">Outside of your workouts, how active is a normal day?</legend>
+                <p class="mb-3 text-sm text-gray-500">Don't count training. We add that from your schedule.</p>
+
+                <section class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+                  <label class="cursor-pointer">
+                    <input type="radio" name="dailyActivity" value="VeryLow" required class="peer sr-only"
+                      <%= athlete?.background?.dailyActivity === "VeryLow" ? "checked" : "" %>>
+                    <span class="block h-full rounded-xl border border-gray-300 p-4 hover:bg-gray-50
+                                peer-checked:border-red-900 peer-checked:bg-red-50
+                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                      <strong class="block text-gray-900">Very low</strong>
+                      <span class="mt-1 block text-sm text-gray-600">Mostly sitting. Desk job, studying, driving.</span>
+                      <span class="mt-2 block text-xs font-medium text-gray-500">Under 5,000 steps a day</span>
+                    </span>
+                  </label>
+
+                  <label class="cursor-pointer">
+                    <input type="radio" name="dailyActivity" value="Low" class="peer sr-only"
+                      <%= athlete?.background?.dailyActivity === "Low" ? "checked" : "" %>>
+                    <span class="block h-full rounded-xl border border-gray-300 p-4 hover:bg-gray-50
+                                peer-checked:border-red-900 peer-checked:bg-red-50
+                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                      <strong class="block text-gray-900">Low</strong>
+                      <span class="mt-1 block text-sm text-gray-600">Some walking. Office job, but you walk to places or do light chores.</span>
+                      <span class="mt-2 block text-xs font-medium text-gray-500">5,000 – 7,500 steps a day</span>
+                    </span>
+                  </label>
+
+                  <label class="cursor-pointer">
+                    <input type="radio" name="dailyActivity" value="Active" class="peer sr-only"
+                      <%= athlete?.background?.dailyActivity === "Active" ? "checked" : "" %>>
+                    <span class="block h-full rounded-xl border border-gray-300 p-4 hover:bg-gray-50
+                                peer-checked:border-red-900 peer-checked:bg-red-50
+                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                      <strong class="block text-gray-900">Active</strong>
+                      <span class="mt-1 block text-sm text-gray-600">On your feet a lot. Teacher, retail, nurse, walking the dog every day.</span>
+                      <span class="mt-2 block text-xs font-medium text-gray-500">7,500 – 10,000 steps a day</span>
+                    </span>
+                  </label>
+
+                  <label class="cursor-pointer">
+                    <input type="radio" name="dailyActivity" value="VeryActive" class="peer sr-only"
+                      <%= athlete?.background?.dailyActivity === "VeryActive" ? "checked" : "" %>>
+                    <span class="block h-full rounded-xl border border-gray-300 p-4 hover:bg-gray-50
+                                peer-checked:border-red-900 peer-checked:bg-red-50
+                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                      <strong class="block text-gray-900">Very active</strong>
+                      <span class="mt-1 block text-sm text-gray-600">Physical work or always moving. Construction, warehouse, waiter.</span>
+                      <span class="mt-2 block text-xs font-medium text-gray-500">10,000+ steps a day</span>
+                    </span>
+                  </label>
+
+                </section>
+
+                <!-- Ayuda si no sabe cual elegir -->
+                <details class="mt-3 text-sm text-gray-600">
+                  <summary class="cursor-pointer font-medium text-red-900">Not sure which one?</summary>
+                  <ul class="mt-2 list-disc space-y-1 pl-5">
+                    <li>Check your phone or watch: most show your average daily steps (Health app, Google Fit).</li>
+                    <li>Think of a normal weekday, not your most active one.</li>
+                    <li>Between two options? Pick the lower one. We'll adjust with your check-ins.</li>
+                  </ul>
+                </details>
+
+                <small class="mt-1 block text-sm text-red-600" data-error-for="dailyActivity"></small>
+              </fieldset>
               <section>
                 <label for="hasCoach" class="mb-1 block text-sm font-medium text-gray-700">Are you working with a coach?</label>
                 <select name="hasCoach" id="hasCoach" required
@@ -48,6 +116,21 @@
                 </select>
                 <small class="mt-1 block text-sm text-red-600" data-error-for="role"></small>
               </section>
+              <!-- Se despliega solo con "Yes" -->
+                <section data-reveal-field="hasCoach" data-reveal-value="Yes" inert
+                    class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out">
+                  <section class="-mx-1 overflow-hidden px-1">
+                    <section class="pt-3">
+                      <label for="coachEmail" class="mb-1 block text-sm font-medium text-gray-700">Your coach's email</label>
+                      <input type="email" name="coachEmail" id="coachEmail" maxlength="120" autocomplete="off" data-reveal-required
+                        placeholder="coach@coach.com"
+                        value="<%= athlete?.background?.coachEmail || '' %>"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+                      <p class="mt-1 text-sm text-gray-500">We'll use it to send your plan details to your coach.</p>
+                      <small class="mt-1 block text-sm text-red-600" data-error-for="coachEmail"></small>
+                    </section>
+                  </section>
+                </section>
               <fieldset>
                 <legend class="mb-1 block text-sm font-medium text-gray-700">Do you have any current injuries or limitations?</legend>
 
@@ -67,19 +150,7 @@
                 </section>
                 <small class="mt-1 block text-sm text-red-600" data-error-for="hasInjuries"></small>
 
-                <!-- Se despliega solo con "Yes" -->
-                <section data-reveal-field="hasInjuries" data-reveal-value="true" inert
-                    class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out">
-                  <section class="-mx-1 overflow-hidden px-1">
-                    <section class="pt-3">
-                      <label for="injuryNotes" class="mb-1 block text-sm font-medium text-gray-700">Tell us about it</label>
-                      <textarea name="injuryNotes" id="injuryNotes" rows="3" maxlength="300" data-reveal-required
-                        placeholder="e.g. Mild pain in my right knee when squatting"
-                        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= athlete?.background?.injuryNotes ? "selected" : "" %></textarea>
-                      <small class="mt-1 block text-sm text-red-600" data-error-for="injuryNotes"></small>
-                    </section>
-                  </section>
-                </section>
+                
               </fieldset>
               <!--Falta funcionalidad de back and continue-->
                <section  class="w-full flex justify-between ">

@@ -1,72 +1,133 @@
+<%
+  const goals = athlete?.goals || {};
+  const today = new Date().toISOString().split('T')[0];
+  const targetDate = goals.targetDate ? new Date(goals.targetDate).toISOString().split('T')[0] : '';
+%>
 <section role="tabpanel" id="panel-goals" data-panel="goals" aria-labelledby="tab-goals" tabindex="0" hidden>
           <h3 class="text-xl font-semibold">Give your plan a clear direction</h3>
-        
+
           <form id="goals-form" method="POST" class="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 md:p-5">
               <section>
                 <label for="primary" class="mb-1 block text-sm font-medium text-gray-700">What is your main goal?</label>
                 <select name="primary" id="primary" required
                   class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
                   <option value="">Please choose an option</option>
-                  <option value="Build-Muscle" <%= athlete?.goals?.primary=== "Build-Muscle" ? "selected" : "" %>>Build Muscle</option>
-                  <option value="Improve-Streigth" <%= athlete?.goals?.primary=== "Improve-Streigth" ? "selected" : "" %>>Improve Streigth</option>
-                  <option value="Body-Composition" <%= athlete?.goals?.primary=== "Body-Composition" ? "selected" : "" %>>Change Body composition</option>
-                  <option value="Improve-Consistency" <%= athlete?.goals?.primary=== "Improve-Consistency" ? "selected" : "" %>>Improve Consistency</option>
+                  <option value="Lose-Fat" <%= goals.primary === "Lose-Fat" ? "selected" : "" %>>Lose fat</option>
+                  <option value="Build-Muscle" <%= goals.primary === "Build-Muscle" ? "selected" : "" %>>Build muscle</option>
+                  <option value="Get-Stronger" <%= goals.primary === "Get-Stronger" ? "selected" : "" %>>Get stronger</option>
+                  <option value="Compete" <%= goals.primary === "Compete" ? "selected" : "" %>>Compete</option>
+                  <option value="Build-Consistency" <%= goals.primary === "Build-Consistency" ? "selected" : "" %>>Build consistency</option>
+                  <option value="General-Health" <%= goals.primary === "General-Health" ? "selected" : "" %>>General health</option>
                 </select>
-                <small class="mt-1 block text-sm text-red-600" data-error-for="role"></small>
+                <small class="mt-1 block text-sm text-red-600" data-error-for="primary"></small>
               </section>
 
-              
               <fieldset>
-                <legend class="mb-1 block text-sm font-medium text-gray-700">Are you preparing for a competition?</legend>
-
+                <legend class="mb-1 block text-sm font-medium text-gray-700">Do you want to compete?</legend>
                 <section class="flex gap-2">
                   <label class="cursor-pointer">
                     <input type="radio" name="wantToCompete" value="true" required class="peer sr-only"
-                    <%= athlete?.goals?.wantToCompete=== true ? "checked" : "" %>>
-                    
+                    <%= goals.wantToCompete === true ? "checked" : "" %>>
                     <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
                                 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
                                 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Yes</span>
                   </label>
                   <label class="cursor-pointer">
                     <input type="radio" name="wantToCompete" value="false" class="peer sr-only"
-                    <%= athlete?.goals?.wantToCompete=== false ? "checked" : "" %>>
+                    <%= goals.wantToCompete === false ? "checked" : "" %>>
                     <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
                                 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
                                 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">No</span>
                   </label>
                 </section>
-                <small class="mt-1 block text-sm text-red-600" data-error-for="hasInjuries"></small>
-
+                <small class="mt-1 block text-sm text-red-600" data-error-for="wantToCompete"></small>
                 <!-- Se despliega solo con "Yes" -->
                 <section data-reveal-field="wantToCompete" data-reveal-value="true" inert
                     class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out">
                   <section class="-mx-1 overflow-hidden px-1">
-                    <section class="pt-3">
-                     <div class="max-w-sm">
-                        <label for="targetDate" class="block mb-2 text-sm font-medium text-gray-900">
-                          Select an aprox date
-                        </label>
-                        <input type="date" id="targetDate" name="targetDate" min="2026-01-01" max="2028-12-31"
-                          value="<%= athlete?.goals?.targetDate ? athlete?.goals?.targetDate.toISOString().split('T')[0]:'' %>"
-                          class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                        />
-                      </div>
-                    <label for="competitionNotes" class="mb-1 block text-sm font-medium text-gray-700">Tell us about it</label>
-                     
-                      <textarea name="competitionNotes" id="competitionNotes" rows="3" maxlength="300" data-reveal-required
-                        placeholder="e.g. Yes this is going to be my first show ever idk where tho"
-                        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= athlete?.goals?.competitionNotes ? "selected" : "" %></textarea>
-                      <small class="mt-1 block text-sm text-red-600" data-error-for="injuryNotes"></small>
-                      
+                    <section class="flex flex-col gap-4 pt-3">
+                      <fieldset>
+                        <legend class="mb-1 block text-sm font-medium text-gray-700">Which sport?</legend>
+                        <section class="flex flex-wrap gap-2">
+                          <label class="cursor-pointer">
+                            <input type="radio" name="sport" value="bodybuilding" data-reveal-required class="peer sr-only"
+                            <%= goals.sport === "bodybuilding" ? "checked" : "" %>>
+                            <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+                                        peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                        peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Bodybuilding</span>
+                          </label>
+                          <label class="cursor-pointer">
+                            <input type="radio" name="sport" value="powerlifting" class="peer sr-only"
+                            <%= goals.sport === "powerlifting" ? "checked" : "" %>>
+                            <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+                                        peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                        peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Powerlifting</span>
+                          </label>
+                          <label class="cursor-pointer">
+                            <input type="radio" name="sport" value="weightlifting" class="peer sr-only"
+                            <%= goals.sport === "weightlifting" ? "checked" : "" %>>
+                            <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+                                        peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                        peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Weightlifting</span>
+                          </label>
+                          <label class="cursor-pointer">
+                            <input type="radio" name="sport" value="strongman" class="peer sr-only"
+                            <%= goals.sport === "strongman" ? "checked" : "" %>>
+                            <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+                                        peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                        peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Strongman</span>
+                          </label>
+                          <label class="cursor-pointer">
+                            <input type="radio" name="sport" value="other" class="peer sr-only"
+                            <%= goals.sport === "other" ? "checked" : "" %>>
+                            <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+                                        peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                        peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Other</span>
+                          </label>
+                        </section>
+                        <small class="mt-1 block text-sm text-red-600" data-error-for="sport"></small>
+
+                        <!-- Se despliega solo con "Other" -->
+                        <section data-reveal-field="sport" data-reveal-value="other" inert
+                            class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out">
+                          <section class="-mx-1 overflow-hidden px-1">
+                            <section class="pt-3">
+                              <label for="otherSportNotes" class="mb-1 block text-sm font-medium text-gray-700">Which sport?</label>
+                              <textarea name="otherSportNotes" id="otherSportNotes" rows="2" maxlength="300" data-reveal-required
+                                placeholder="e.g. CrossFit, Hyrox, arm wrestling"
+                                class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= goals.otherSportNotes || "" %></textarea>
+                              <small class="mt-1 block text-sm text-red-600" data-error-for="otherSportNotes"></small>
+                            </section>
+                          </section>
+                        </section>
+                      </fieldset>
+
+                      <!-- Fecha -->
+                      <section class="max-w-sm">
+                        <label for="targetDate" class="mb-1 block text-sm font-medium text-gray-700">Approximate competition date</label>
+                        <input type="date" id="targetDate" name="targetDate" min="<%= today %>" max="2028-12-31" data-reveal-required
+                          value="<%= targetDate %>"
+                          class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+                        <small class="mt-1 block text-sm text-red-600" data-error-for="targetDate"></small>
+                      </section>
+
+                      <!-- Notas -->
+                      <section>
+                        <label for="competitionNotes" class="mb-1 block text-sm font-medium text-gray-700">Tell us about it</label>
+                        <textarea name="competitionNotes" id="competitionNotes" rows="3" maxlength="300" data-reveal-required
+                          placeholder="e.g. This is going to be my first show ever, not sure where yet"
+                          class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= goals.competitionNotes || "" %></textarea>
+                        <small class="mt-1 block text-sm text-red-600" data-error-for="competitionNotes"></small>
+                      </section>
+
                     </section>
-                   
                   </section>
                 </section>
               </fieldset>
+
               <!--Falta funcionalidad de back and continue-->
-               <section  class="w-full flex justify-between ">
-                <button type="button" id="starting-point-back"
+              <section class="flex w-full justify-between">
+                <button type="button" id="goals-back"
                   class="rounded-lg border border-gray-300 px-5 py-2.5 text-base font-medium text-gray-700 hover:border-red-900 hover:text-red-900">
                   Back
                 </button>
@@ -74,7 +135,6 @@
                   class="rounded-lg bg-red-900 px-4 py-2 font-medium text-white hover:bg-red-950 disabled:opacity-60">
                   Continue
                 </button>
-              
               </section>
             </form>
           </section>

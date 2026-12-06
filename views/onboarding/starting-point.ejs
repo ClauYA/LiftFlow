@@ -1,124 +1,301 @@
-<%
-  const groups = [
-    { title: 'Upper body', fields: [
-      { name: 'neck',     label: 'Neck' },
-      { name: 'leftArm',  label: 'Left arm' },
-      { name: 'rightArm', label: 'Right arm' }
-    ]},
-    { title: 'Core', fields: [
-      { name: 'waist', label: 'Waist' },
-      { name: 'hips',  label: 'Hips' }
-    ]},
-    { title: 'Lower body', fields: [
-      { name: 'leftThigh',  label: 'Left leg' },
-      { name: 'rightThigh', label: 'Right leg' },
-      { name: 'calves',     label: 'Calves' }
-    ]}
-  ];
-
-  const inputClass = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 pr-12 text-base text-gray-900 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30';
-  const unitClass  = 'pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-gray-500';
-%>
-
 <section role="tabpanel" id="panel-starting-point" data-panel="starting-point" aria-labelledby="tab-starting-point" tabindex="0" hidden>
-  <form id="starting-point-form" data-section="startingPoint" class="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-4">
-   
-    <section>
-      <h3 class="text-xl font-semibold text-gray-900 md:text-2xl">Starting point</h3>
-      
-      <p class="mt-1 text-base text-gray-600">
-        Measurements in<strong id="unit-name" class="font-semibold text-gray-900"> <%= labels.text %></strong>.
-        You chose this in your profile step.
-      </p>
-    </section>
-
-    <!-- Height - weight -->
-    <section aria-labelledby="body-title" class="rounded-2xl border border-gray-200 bg-white p-4 md:p-5">
-      <h4 id="body-title" class="font-semibold text-gray-900">Body</h4>
-      <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label for="height" class="mb-1 block text-sm font-medium text-gray-700">Height</label>
-          <div class="relative">
-            <input id="height" name="height" type="number" inputmode="decimal" step="0.1" min="0" data-kind="length" class="<%= inputClass %>">
-            <span data-unit="length" class="<%= unitClass %>"><%= labels.length %></span>
-          </div>
-        </div>
-        <div>
-          <label for="weight" class="mb-1 block text-sm font-medium text-gray-700">Weight</label>
-          <div class="relative">
-            <input id="weight" name="weight" type="number" inputmode="decimal" step="0.1" min="0" data-kind="weight" class="<%= inputClass %>">
-            <span data-unit="weight" class="<%= unitClass %>"><%= labels.weight %></span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Measurements -->
-    <section aria-labelledby="measure-title" class="rounded-2xl border border-gray-200 bg-white p-4 md:p-5">
-      <h4 id="measure-title" class="font-semibold text-gray-900">Measurements</h4>
-      <p class="mt-1 text-sm text-gray-600">Optional, but they help track your progress.</p>
-
-      <section class="mt-3 space-y-5">
-        <% groups.forEach(function (g) { %>
-          <fieldset>
-            <legend class="mb-2 text-sm font-semibold uppercase tracking-wide text-red-900"><%= g.title %></legend>
-            <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <% g.fields.forEach(function (f) { %>
-                <section>
-                  <label for="m-<%= f.name %>" class="mb-1 block text-sm font-medium text-gray-700"><%= f.label %></label>
-                  <section class="relative">
-                    <input id="m-<%= f.name %>" name="<%= f.name %>" type="number" inputmode="decimal" step="0.1" min="0" data-kind="length" class="<%= inputClass %>">
-                    <span data-unit="length" class="<%= unitClass %>">cm</span>
-                  </section>
-                </section>
-              <% }) %>
-            </section>
-          </fieldset>
-        <% }) %>
+  <h3 class="text-xl font-semibold">Where are you starting from?</h3>
+  <form id="starting-point-form" method="POST" enctype="multipart/form-data"
+    class="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 md:p-5">
+    <fieldset>
+      <legend class="mb-2 text-sm font-semibold uppercase tracking-wide text-red-900">Body</legend>
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <section>
+          <label for="heightCm" class="mb-1 block text-sm font-medium text-gray-700">Height</label>
+          <section class="relative">
+          <!--las unidades y luego las convierte--> 
+            <input type="number" id="heightCm" name="heightCm" inputmode="decimal" step="0.1" min="0" required
+              value="<%= units.cmToDisplay(startingPoint?.heightCm, unitSytemDB) %>"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-12 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-gray-500"><%= labels.length %></span>
+          </section>
+          <small class="mt-1 block text-sm text-red-600" data-error-for="heightCm"></small>
+        </section>
+        <section>
+          <label for="weightKg" class="mb-1 block text-sm font-medium text-gray-700">Weight</label>
+          <section class="relative">
+            <!--las unidades y luego las convierte--> 
+            <input type="number" id="weightKg" name="weightKg" inputmode="decimal" step="0.1" min="0" required
+              value="<%= units.kgToDisplay(startingPoint?.weightKg, unitSytemDB) %>"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-12 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-gray-500"><%= labels.weight %></span>
+          </section>
+          <small class="mt-1 block text-sm text-red-600" data-error-for="weightKg"></small>
+        </section>
       </section>
-    </section>
+    </fieldset>
 
-    <!-- photos -->
-    <section aria-labelledby="photos-title" class="rounded-2xl border border-gray-200 bg-white p-4 md:p-5">
-      <h4 id="photos-title" class="font-semibold text-gray-900">Progress photos</h4>
-      <p class="mt-1 text-sm text-gray-600">Optional. They are private.</p>
-      <section class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <section>
-            <label for="photo-front" class="mb-1 block text-sm font-medium text-gray-700">Front</label>
-            <input id="photo-front" name="photo-front" type="file" accept="image/*" data-preview="preview-front"
-              class="block w-full text-sm text-gray-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-medium file:text-red-900 hover:file:bg-red-100">
-            <img id="preview-front" alt="photo preview" hidden
-          class="mt-2 aspect-[3/4] w-full rounded-lg border border-gray-200 object-cover">
-            </section>
-           <section>
-            <label for="photo-back" class="mb-1 block text-sm font-medium text-gray-700">Back</label>
-            <input id="photo-back" name="photo-back" type="file" accept="image/*" data-preview="preview-back"
-              class="block w-full text-sm text-gray-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-medium file:text-red-900 hover:file:bg-red-100">
-            <img id="preview-back" alt="photo preview" hidden
-          class="mt-2 aspect-[3/4] w-full rounded-lg border border-gray-200 object-cover">
-            </section>
-           <section>
-            <label for="photo-side" class="mb-1 block text-sm font-medium text-gray-700">Side</label>
-            <input id="photo-side" name="photo-side" type="file" accept="image/*" data-preview="preview-side"
-              class="block w-full text-sm text-gray-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-medium file:text-red-900 hover:file:bg-red-100">
-            <img id="preview-side" alt="photo-preview" hidden
-          class="mt-2 aspect-[3/4] w-full rounded-lg border border-gray-200 object-cover">
-           </section>
+    <!-- UPPER BODY -->
+    <fieldset>
+      <legend class="mb-2 text-sm font-semibold uppercase tracking-wide text-red-900">Upper body</legend>
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section>
+          <label for="neck" class="mb-1 block text-sm font-medium text-gray-700">Neck</label>
+          <section class="relative">
+            <!--las unidades y luego las convierte--> 
+            <input type="number" id="neck" name="neck" inputmode="decimal" step="0.1" min="0"
+              value="<%= units.cmToDisplay(startingPoint?.measurementsCm?.neck, unitSytemDB) %>"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-12 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-gray-500"><%= labels.length %></span>
+          </section>
+        </section>
+        <section>
+          <label for="leftArm" class="mb-1 block text-sm font-medium text-gray-700">Left arm</label>
+          <section class="relative">
+            <input type="number" id="leftArm" name="leftArm" inputmode="decimal" step="0.1" min="0"
+              value="<%= units.cmToDisplay(startingPoint?.measurementsCm?.leftArm, unitSytemDB) %>"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-12 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-gray-500"><%= labels.length %></span>
+          </section>
+        </section>
+        <section>
+          <label for="rightArm" class="mb-1 block text-sm font-medium text-gray-700">Right arm</label>
+          <section class="relative">
+            <input type="number" id="rightArm" name="rightArm" inputmode="decimal" step="0.1" min="0"
+              value="<%= units.cmToDisplay(startingPoint?.measurementsCm?.rightArm, unitSytemDB) %>"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-12 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-gray-500"><%= labels.length %></span>
+          </section>
+        </section>
       </section>
-    </section>
+    </fieldset>
+
+    <!-- CORE -->
+    <fieldset>
+      <legend class="mb-2 text-sm font-semibold uppercase tracking-wide text-red-900">Core</legend>
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section>
+          <label for="waist" class="mb-1 block text-sm font-medium text-gray-700">Waist</label>
+          <section class="relative">
+            <input type="number" id="waist" name="waist" inputmode="decimal" step="0.1" min="0"
+              value="<%= units.cmToDisplay(startingPoint?.measurementsCm?.waist, unitSytemDB) %>"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-12 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-gray-500"><%= labels.length %></span>
+          </section>
+        </section>
+        <section>
+          <label for="hips" class="mb-1 block text-sm font-medium text-gray-700">Hips</label>
+          <section class="relative">
+            <input type="number" id="hips" name="hips" inputmode="decimal" step="0.1" min="0"
+              value="<%= units.cmToDisplay(startingPoint?.measurementsCm?.hips, unitSytemDB) %>"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-12 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-gray-500"><%= labels.length %></span>
+          </section>
+        </section>
+      </section>
+    </fieldset>
+
+    <!-- LOWER BODY -->
+    <fieldset>
+      <legend class="mb-2 text-sm font-semibold uppercase tracking-wide text-red-900">Lower body</legend>
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section>
+          <label for="leftThigh" class="mb-1 block text-sm font-medium text-gray-700">Left leg</label>
+          <section class="relative">
+            <input type="number" id="leftThigh" name="leftThigh" inputmode="decimal" step="0.1" min="0"
+              value="<%= units.cmToDisplay(startingPoint?.measurementsCm?.leftThigh, unitSytemDB) %>"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-12 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-gray-500"><%= labels.length %></span>
+          </section>
+        </section>
+        <section>
+          <label for="rightThigh" class="mb-1 block text-sm font-medium text-gray-700">Right leg</label>
+          <section class="relative">
+            <input type="number" id="rightThigh" name="rightThigh" inputmode="decimal" step="0.1" min="0"
+              value="<%= units.cmToDisplay(startingPoint?.measurementsCm?.rightThigh, unitSytemDB) %>"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-12 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-gray-500"><%= labels.length %></span>
+          </section>
+        </section>
+        <section>
+          <label for="calves" class="mb-1 block text-sm font-medium text-gray-700">Calves</label>
+          <section class="relative">
+            <input type="number" id="calves" name="calves" inputmode="decimal" step="0.1" min="0"
+              value="<%= units.cmToDisplay(startingPoint?.measurementsCm?.calves, unitSytemDB) %>"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-12 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-gray-500"><%= labels.length %></span>
+          </section>
+        </section>
+      </section>
+    </fieldset>
+    <!--body fat stimacion por el atleta-->
+      <fieldset>
+        <legend class="mb-1 text-sm font-semibold uppercase tracking-wide text-red-900">Body fat (your best guess)</legend>
+        <p class="mb-3 text-sm text-gray-600">Pick the one that looks most like you today. It's only an estimate. We combine it with your measurements.</p>
+
+        <% if (athlete?.account?.sex === 'Masculine') { %>
+
+          <section class="mx-auto grid max-w-3xl grid-cols-5 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="bodyFatSelfEstimate" value="10" required class="peer sr-only" <%= startingPoint?.bodyFatselfEstimate === 10 ? "checked" : "" %>>
+              <span class="block overflow-hidden rounded-lg border border-gray-300 hover:bg-gray-50 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:ring-2 peer-checked:ring-red-900 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                <img src="/imgs/body-fat-pics/m-1.webp" alt="Very lean: clear six-pack and visible veins" loading="lazy" width="300" height="400" class="aspect-[3/4] w-full bg-gray-100 object-cover">
+                <span class="block px-1 py-1.5 text-center">
+                  <strong class="block text-xs text-gray-900">Very lean</strong>
+                  <span class="text-[11px] font-medium text-red-900">8–11%</span>
+                </span>
+              </span>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="bodyFatSelfEstimate" value="14" class="peer sr-only" <%= startingPoint?.bodyFatselfEstimate === 14 ? "checked" : "" %>>
+              <span class="block overflow-hidden rounded-lg border border-gray-300 hover:bg-gray-50 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:ring-2 peer-checked:ring-red-900 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                <img src="/imgs/body-fat-pics/m-2.webp" alt="Lean: abs visible, defined shoulders and arms" loading="lazy" width="300" height="400" class="aspect-[3/4] w-full bg-gray-100 object-cover">
+                <span class="block px-1 py-1.5 text-center">
+                  <strong class="block text-xs text-gray-900">Lean</strong>
+                  <span class="text-[11px] font-medium text-red-900">12–15%</span>
+                </span>
+              </span>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="bodyFatSelfEstimate" value="18" class="peer sr-only" <%= startingPoint?.bodyFatSelfEstimate === 18 ? "checked" : "" %>>
+              <span class="block overflow-hidden rounded-lg border border-gray-300 hover:bg-gray-50 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:ring-2 peer-checked:ring-red-900 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                <img src="/imgs/body-fat-pics/m-3.webp" alt="Fit: faint upper abs, slight softness at the waist" loading="lazy" width="300" height="400" class="aspect-[3/4] w-full bg-gray-100 object-cover">
+                <span class="block px-1 py-1.5 text-center">
+                  <strong class="block text-xs text-gray-900">Fit</strong>
+                  <span class="text-[11px] font-medium text-red-900">16–20%</span>
+                </span>
+              </span>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="bodyFatSelfEstimate" value="23" class="peer sr-only" <%= startingPoint?.bodyFatSelfEstimate === 23 ? "checked" : "" %>>
+              <span class="block overflow-hidden rounded-lg border border-gray-300 hover:bg-gray-50 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:ring-2 peer-checked:ring-red-900 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                <img src="/imgs/body-fat-pics/m-4.webp" alt="Average: no visible abs, soft belly" loading="lazy" width="300" height="400" class="aspect-[3/4] w-full bg-gray-100 object-cover">
+                <span class="block px-1 py-1.5 text-center">
+                  <strong class="block text-xs text-gray-900">Average</strong>
+                  <span class="text-[11px] font-medium text-red-900">21–25%</span>
+                </span>
+              </span>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="bodyFatSelfEstimate" value="28" class="peer sr-only" <%= startingPoint?.bodyFatSelfEstimate === 28 ? "checked" : "" %>>
+              <span class="block overflow-hidden rounded-lg border border-gray-300 hover:bg-gray-50 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:ring-2 peer-checked:ring-red-900 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                <img src="/imgs/body-fat-pics/m-5.webp" alt="Higher: rounded belly, fat around waist and chest" loading="lazy" width="300" height="400" class="aspect-[3/4] w-full bg-gray-100 object-cover">
+                <span class="block px-1 py-1.5 text-center">
+                  <strong class="block text-xs text-gray-900">Higher</strong>
+                  <span class="text-[11px] font-medium text-red-900">26%+</span>
+                </span>
+              </span>
+            </label>
+
+          </section>
+
+        <% } else { %>
+
+          <section class="mx-auto grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4">
+
+            <label class="cursor-pointer">
+              <input type="radio" name="bodyFatSelfEstimate" value="17" required class="peer sr-only" <%= startingPoint?.bodyFatSelfEstimate === 17 ? "checked" : "" %>>
+              <span class="block overflow-hidden rounded-lg border border-gray-300 hover:bg-gray-50 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:ring-2 peer-checked:ring-red-900 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                <img src="/imgs/body-fat-pics/f-1.webp" alt="Very lean: visible abs, defined shoulders and arms" loading="lazy" width="300" height="400" class="aspect-[3/4] w-full bg-gray-100 object-cover">
+                <span class="block px-1 py-1.5 text-center">
+                  <strong class="block text-xs text-gray-900">Very lean</strong>
+                  <span class="text-[11px] font-medium text-red-900">15–19%</span>
+                </span>
+              </span>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="bodyFatSelfEstimate" value="22" class="peer sr-only" <%= startingPoint?.bodyFatSelfEstimate === 22 ? "checked" : "" %>>
+              <span class="block overflow-hidden rounded-lg border border-gray-300 hover:bg-gray-50 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:ring-2 peer-checked:ring-red-900 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                <img src="/imgs/body-fat-pics/f-2.webp" alt="Lean: flat stomach with faint ab lines" loading="lazy" width="300" height="400" class="aspect-[3/4] w-full bg-gray-100 object-cover">
+                <span class="block px-1 py-1.5 text-center">
+                  <strong class="block text-xs text-gray-900">Lean</strong>
+                  <span class="text-[11px] font-medium text-red-900">20–24%</span>
+                </span>
+              </span>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="bodyFatSelfEstimate" value="27" class="peer sr-only" <%= startingPoint?.bodyFatSelfEstimate === 27 ? "checked" : "" %>>
+              <span class="block overflow-hidden rounded-lg border border-gray-300 hover:bg-gray-50 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:ring-2 peer-checked:ring-red-900 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                <img src="/imgs/body-fat-pics/f-3.webp" alt="Fit: smooth stomach, some softness at the hips" loading="lazy" width="300" height="400" class="aspect-[3/4] w-full bg-gray-100 object-cover">
+                <span class="block px-1 py-1.5 text-center">
+                  <strong class="block text-xs text-gray-900">Fit</strong>
+                  <span class="text-[11px] font-medium text-red-900">25–29%</span>
+                </span>
+              </span>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="bodyFatSelfEstimate" value="32" class="peer sr-only" <%= startingPoint?.bodyFatSelfEstimate === 32 ? "checked" : "" %>>
+              <span class="block overflow-hidden rounded-lg border border-gray-300 hover:bg-gray-50 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:ring-2 peer-checked:ring-red-900 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+                <img src="/imgs/body-fat-pics/f-4.webp" alt="Average: soft stomach, more fat at hips and thighs" loading="lazy" width="300" height="400" class="aspect-[3/4] w-full bg-gray-100 object-cover">
+                <span class="block px-1 py-1.5 text-center">
+                  <strong class="block text-xs text-gray-900">Average</strong>
+                  <span class="text-[11px] font-medium text-red-900">30–34%</span>
+                </span>
+              </span>
+            </label>
+
+          </section>
+
+        <% } %>
+        <section class="mt-3 flex justify-center">
+          <label class="cursor-pointer">
+            <input type="radio" name="bodyFatSelfEstimate" value="" class="peer sr-only" <%= startingPoint?.bodyFatSelfEstimate == null ? "checked" : "" %>>
+            <span class="inline-block rounded-full border border-dashed border-gray-400 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 peer-checked:border-solid peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">
+              Not sure, estimate it for me
+            </span>
+          </label>
+        </section>
+
+        <small class="mt-1 block text-center text-sm text-red-600" data-error-for="bodyFatSelfEstimate"></small>
+      </fieldset>
+    <!-- PHOTOS -->
+    <fieldset>
+      <legend class="mb-1 text-sm font-semibold uppercase tracking-wide text-red-900">Progress photos</legend>
+      <p class="mb-2 text-sm text-gray-600">Optional. They are private.</p>
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <section>
+          <label for="frontPhoto" class="mb-1 block text-sm font-medium text-gray-700">Front</label>
+          <input type="file" id="frontPhoto" name="frontPhoto" accept="image/*" data-preview="preview-front"
+            class="block w-full text-sm text-gray-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-medium file:text-red-900 hover:file:bg-red-100">
+          <img id="preview-front" alt="Front photo preview"
+            src="<%= startingPoint?.photos?.front?.url ?? '' %>"
+            <%= startingPoint?.photos?.front?.url ? '' : 'hidden' %>
+            class="mt-2 aspect-[3/4] w-full rounded-lg border border-gray-200 object-cover">
+        </section>
+        <section>
+          <label for="backPhoto" class="mb-1 block text-sm font-medium text-gray-700">Back</label>
+          <input type="file" id="backPhoto" name="backPhoto" accept="image/*" data-preview="preview-back"
+            class="block w-full text-sm text-gray-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-medium file:text-red-900 hover:file:bg-red-100">
+          <img id="preview-back" alt="Back photo preview"
+            src="<%= startingPoint?.photos?.back?.url ?? '' %>"
+            <%= startingPoint?.photos?.back?.url ? '' : 'hidden' %>
+            class="mt-2 aspect-[3/4] w-full rounded-lg border border-gray-200 object-cover">
+        </section>
+        <section>
+          <label for="sidePhoto" class="mb-1 block text-sm font-medium text-gray-700">Side</label>
+          <input type="file" id="sidePhoto" name="sidePhoto" accept="image/*" data-preview="preview-side"
+            class="block w-full text-sm text-gray-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-2 file:font-medium file:text-red-900 hover:file:bg-red-100">
+          <img id="preview-side" alt="Side photo preview"
+            src="<%= startingPoint?.photos?.side?.url ?? '' %>"
+            <%= startingPoint?.photos?.side?.url ? '' : 'hidden' %>
+            class="mt-2 aspect-[3/4] w-full rounded-lg border border-gray-200 object-cover">
+        </section>
+      </section>
+    </fieldset>
 
     <p id="starting-point-error" class="hidden text-sm text-red-600" role="alert"></p>
 
-    <section class="flex items-center justify-between gap-3">
+    <section class="flex w-full justify-between">
       <button type="button" id="starting-point-back"
         class="rounded-lg border border-gray-300 px-5 py-2.5 text-base font-medium text-gray-700 hover:border-red-900 hover:text-red-900">
         Back
       </button>
       <button type="submit"
-        class="rounded-lg bg-red-900 px-5 py-2.5 text-base font-medium text-white hover:bg-red-950 disabled:opacity-60">
+        class="rounded-lg bg-red-900 px-4 py-2 font-medium text-white hover:bg-red-950 disabled:opacity-60">
         Continue
       </button>
     </section>
-
   </form>
 </section>

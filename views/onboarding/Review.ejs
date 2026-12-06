@@ -1,4 +1,57 @@
 <div role="tabpanel" id="panel-review-create" data-panel="review" aria-labelledby="tab-review" tabindex="0" hidden>
-    <h3 class="text-xl font-semibold">Review</h3>
-    <p class="mt-2 text-gray-600">Falta...................</p>
+  <h3 class="text-xl font-semibold">Everything your plan needs</h3>
+  <% const hasCoach = athlete?.background?.hasCoach; %>
+  <% const checklist = [
+       ['account', 'Account and Profile'],
+       ['background', 'Training background'],
+       ['goals', 'Your Goals'],
+       ['availability', 'Your routine'],
+       ['startingPoint', 'Starting point'],
+       ['nutrition', 'Your nutrition']
+     ]; %>
+
+  <ul class="mt-4 flex flex-col gap-2">
+    <% for (const [key, label] of checklist) { %>
+      <li class="flex items-center gap-2 text-sm">
+        <% if (steps?.[key]) { %>
+          <span class="text-green-700">✔</span> <span class="text-gray-900"><%= label %></span>
+        <% } else { %>
+          <span class="text-red-700">✖</span> <span class="text-gray-500"><%= label %> (missing info)</span>
+        <% } %>
+      </li>
+    <% } %>
+  </ul>
+
+  <form id="review-form" class="mt-6 flex flex-col gap-3">
+    <% if (hasCoach === 'Yes') { %>
+      <input type="hidden" name="planSource" value="coach">
+      <section class="rounded-xl border border-red-900 bg-red-50 p-4">
+        <strong class="block text-gray-900">We'll send your info to your coach</strong>
+        <span class="text-sm text-gray-600">Your details go to <%= athlete.background.coachEmail %>. Your plan appears after they publish it.</span>
+      </section>
+
+    <% } else if (hasCoach === 'Looking') { %>
+      <input type="hidden" name="planSource" value="auto">
+      <section class="rounded-xl border border-red-900 bg-red-50 p-4">
+        <strong class="block text-gray-900">We'll generate a plan until you find a coach</strong>
+        <span class="text-sm text-gray-600">Start training today. When you find a coach, they can take over your plan.</span>
+      </section>
+
+    <% } else { %>
+      <input type="hidden" name="planSource" value="auto">
+      <section class="rounded-xl border border-red-900 bg-red-50 p-4">
+        <strong class="block text-gray-900">We'll create an estimated plan</strong>
+        <span class="text-sm text-gray-600">Built from what you entered. You can change anything in it.</span>
+      </section>
+    <% } %>
+
+    <% if (!allDone) { %>
+      <p class="text-sm text-red-700">Complete every step above to create your plan.</p>
+    <% } %>
+
+    <button type="submit" <%= allDone ? '' : 'disabled' %>
+      class="self-end rounded-lg bg-red-900 px-5 py-2.5 font-medium text-white hover:bg-red-950 disabled:cursor-not-allowed disabled:bg-gray-300">
+      <%= hasCoach === 'Yes' ? 'Send to my coach' : 'Generate my plan' %>
+    </button>
+  </form>
 </div>

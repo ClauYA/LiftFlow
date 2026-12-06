@@ -14,7 +14,7 @@ function weightToKg(value, system) {
   if (value === '' || value == null) 
     return undefined;
   const valor = Number(value);
-  return system === 'Imperial' ? round(n * kgPerLb) : valor;
+  return system === 'Imperial' ? round(valor * kgPerLb) : valor;
 }
 
 // si en la DB esta en metric y el atleta tiene configurada en imperial entonces convertir de metric al imperial

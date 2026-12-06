@@ -37,19 +37,25 @@ const CheckInSchema = new Schema({
         rightThigh: Number, 
         calves: Number
     },
-    photos: 
-    {
-        front: { 
+    bodyFatSelfEstimate: { 
+        type: Number, 
+    },
+    bodyFatPhotoEstimate: {
+        type: Number
+    },
+
+    frontPhoto: { 
             url: String, 
             cloudinaryId: String 
         },
-        back:  { 
+    backPhoto:  { 
             url: String, 
             cloudinaryId: String 
         },
-        side:  { url: String, 
-            cloudinaryId: String 
+    sidePhoto:  { 
+        url: String, 
+        cloudinaryId: String 
         }
-    }
+
 }, { timestamps: true });
 module.exports = mongoose.model('CheckIn', CheckInSchema);
