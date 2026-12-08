@@ -4,9 +4,12 @@ const authController = require("../controllers/auth");
 const homeController = require("../controllers/home");
 const postsController = require("../controllers/posts");
 const { ensureAuth, ensureGuest } = require("../middleware/auth");
-const { searchFoods } = require('../middleware/fatsecret');
+const { searchFoods, getFood } = require('../middleware/fatsecret');
 const onboardingAthlete = require("../controllers/onboarding-athlete");
 const upload = require("../middleware/multer");
+const dashboardController = require("../controllers/dashboard");
+const foodLogController = require("../controllers/foodLog");
+const openRouterController = require("../controllers/openRouter")
 
 
 //Main Routes - simplified for now
@@ -29,13 +32,13 @@ router.post('/profile-onboarding/starting-point', upload.fields([
   { name: 'backPhoto',  maxCount: 1 },
   { name: 'sidePhoto',  maxCount: 1 },
 ]), ensureAuth, onboardingAthlete.saveStartingPoint);
+router.post('/profile-onboarding/bodyPorcentage', ensureAuth, openRouterController.calculateBodyFat)
 router.post('/profile-onboarding/nutrition-preferences', ensureAuth, onboardingAthlete.saveAthleteNutritionPreferences);
 router.post('/profile-onboarding/review', ensureAuth, onboardingAthlete.saveReview);
 
-
-router.get('/nutrition', ensureAuth, (req, res) => {
-  res.render('nutrition.ejs', { user: req.user, posts:[] });
-});
+router.get('/dashboard', ensureAuth, dashboardController.getDashboard);
+router.get('/plans',     ensureAuth, dashboardController.getTrainingPlan);
+router.get('/nutrition', ensureAuth, dashboardController.getNutrition);
 
 
 router.get('/api/foods', ensureAuth, async (req, res) => {
@@ -50,4 +53,14 @@ router.get('/api/foods', ensureAuth, async (req, res) => {
   }
 });
 
+router.get('/api/foods/:id', ensureAuth, async (req, res) => {
+  try {
+    res.json(await getFood(req.params.id));
+  } catch (err) {
+    console.error(err.message);
+    res.status(502).json({ error: 'Could not load this food' });
+  }
+});
+
+router.post('/api/food-log', ensureAuth, foodLogController.addFood);
 module.exports = router;

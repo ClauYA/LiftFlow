@@ -1,10 +1,9 @@
-// índice = días de gym por semana (0-7)
+//EXCEL formulas
+//índice = días de gym por semana (0-7)
 const ACTIVITY_BY_DAYS = [1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.8];
 
 // estilo de vida sube o baja un poco
 const LIFESTYLE_ADJUST = { VeryLow: -0.1, Low: 0, Active: 0.1, VeryActive: 0.2 };
-
-
 
 function activityMultiplier(daysPerWeek, dailyActivity) {
   const base = ACTIVITY_BY_DAYS[daysPerWeek] ?? 1.2;
@@ -12,7 +11,7 @@ function activityMultiplier(daysPerWeek, dailyActivity) {
   return Math.min(1.9, Math.max(1.2, Math.round(m * 10) / 10));
 }
  
-// BMR bodyFat en % , no en decimal
+// BMR bodyFat en % , no en decimal y masa magra
 function BMR({ weightKg, bodyFat, age, sex }) {
   const fmKg  = weightKg * bodyFat / 100;
   const ffmKg = weightKg - fmKg;
@@ -86,7 +85,7 @@ function toPortions({ proteinG, carbsG, fatG }, fixed) {
   const fat     = Math.max(0, Math.round((fatG - fx.dairy * E.dairy.f - protein * E.protein.f) / E.fat.f));
   const portions = { veggies: fx.veggies, fruit: fx.fruit, dairy: fx.dairy, carbs, protein, fat };
 
-  // COMPROBACIÓN real vs objetivo
+  // data real vs objetivo
   const realP = fx.dairy * E.dairy.p + carbs * E.carbs.p + protein * E.protein.p;
   const realC = fx.fruit * E.fruit.c + fx.dairy * E.dairy.c + carbs * E.carbs.c;
   const realF = fx.dairy * E.dairy.f + protein * E.protein.f + fat * E.fat.f;

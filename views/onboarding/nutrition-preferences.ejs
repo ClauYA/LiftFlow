@@ -103,7 +103,7 @@
                 </section>
               </fieldset>
               <fieldset>
-                <legend class="mb-1 block text-sm font-medium text-gray-700">Do you have allergies & restrictions? If yes, select all that apply</legend>
+                <legend class="mb-1 block text-sm font-medium text-gray-700">Do you have allergies or restrictions?</legend>
                 <section class="flex gap-2">
                   <label class="cursor-pointer">
                     <input <%= athlete?.background?.hasInjuries===true ? "checked" : "" %> type="radio" name="hasAllergies" value="true" required class="peer sr-only">
@@ -127,7 +127,7 @@
                     <section class="pt-3">
                       <label for="allergiesNotes" class="mb-1 block text-sm font-medium text-gray-700">Tell us about it</label>
                       <textarea name="allergiesNotes" id="allergiesNotes" rows="3" maxlength="300" data-reveal-required
-                        placeholder="e.g. Mild pain in my right knee when squatting"
+                        placeholder="Yes lalala lactose"
                         class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= athlete?.background?.injuryNotes ? "selected" : "" %></textarea>
                       <small class="mt-1 block text-sm text-red-600" data-error-for="allergiesNotes"></small>
                     </section>

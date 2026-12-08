@@ -38,23 +38,23 @@ function setDateInputToToday() {
 setDateInputToToday();
 
 //API Fat Secret
-console.log('1. script cargado');
+console.log('script cargado');
 
 input.addEventListener('input', function () {
-  console.log('2. evento input:', input.value);
+  console.log('evento input:', input.value);
   clearTimeout(timer);
   timer = setTimeout(search, 400);
 });
 
 async function search() {
-  console.log('3. entra a search()');
+  console.log('entra a search()');
   const q = input.value.trim();
   //cancela la busqueda anterior 
   if (controller) controller.abort();
   list.replaceChildren();
-  console.log('4. antes del fetch:', q);
-//cuando tiene menos de 2 letras no busca
-  if (q.length < 2) { textContent = ''; return; }
+  console.log('antes del fetch:', q);
+ //cuando tiene menos de 2 letras no busca
+  if (q.length < 2) { status.textContent = ''; return; }
   status.textContent = 'Searching...';
   //crea un nuevo interruptor nueva para la busqueda
   controller = new AbortController();
@@ -82,8 +82,14 @@ async function search() {
       const info = document.createElement('p');
       info.className = 'mt-1 text-sm text-gray-600';
       info.textContent = food.description;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full p-4 text-left hover:bg-red-50 focus:bg-red-50 focus:outline-none';
+      btn.addEventListener('click', function () { openFood(food.id); });
+      btn.append(name, info);
 
-      li.append(name, info);
+      li.className = '';   // el padding ahora lo tiene el botón
+      li.append(btn);
       list.append(li);
     });
   } catch (err) {

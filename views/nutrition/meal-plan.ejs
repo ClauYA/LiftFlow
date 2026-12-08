@@ -1,31 +1,77 @@
 <section class="space-y-6 hidden">
-            <h3 class="text-2xl font-bold text-slate-100">Account Settings</h3>
+  <% if (!nutrition) { %>
+    <p class="text-gray-600">You don't have a nutrition plan yet.</p>
+  <% } else { %>
+    <% const t = nutrition.targets; %>
 
-            <div class="bg-slate-700 p-5 rounded-xl space-y-5">
-              <div>
-                <label class="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
-                <input type="email" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent" value="user@example.com">
-              </div>
+    <header>
+      <h3 class="text-xl font-semibold text-gray-900">My meal plan</h3>
+      <p class="text-sm text-gray-600">
+        <%= t.calories.toLocaleString('en-US') %> kcal/day ||
+        <%= nutrition.method === 'portions' ? 'Portions' : 'Grams' %> ||
+        version <%= nutrition.version %>
+      </p>
+    </header>
 
-              <div>
-                <label class="block text-sm font-medium text-slate-300 mb-2">Password</label>
-                <input type="password" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent" placeholder="••••••••">
-              </div>
+    <% if (nutrition.method === 'portions') { %>
+      <% const groups = [
+           ['protein', 'Proteins'], ['carbs', 'Carbs'], ['fat', 'Fats'],
+           ['fruit', 'Fruits'], ['dairy', 'Dairy'], ['veggies', 'Veggies']
+         ]; %>
 
-              <div class="flex items-center">
-                <input type="checkbox" id="notifications" class="h-4 w-4 text-primary-500 focus:ring-primary-500 border-slate-600 rounded bg-slate-800">
-                <label for="notifications" class="ml-2 block text-sm text-slate-300">Enable email notifications</label>
-              </div>
+      <!-- total de porciones dia -->
+      <section class="grid grid-cols-3 gap-3 sm:grid-cols-6">
+        <% for (const [key, label] of groups) { %>
+          <div class="rounded-xl border border-gray-200 bg-white p-3 text-center">
+            <p class="text-2xl font-bold text-gray-900"><%= nutrition.portions?.[key] ?? 0 %></p>
+            <p class="text-xs text-gray-600"><%= label %></p>
+          </div>
+        <% } %>
+      </section>
 
-              <div class="flex items-center">
-                <input type="checkbox" id="dark-mode" class="h-4 w-4 text-primary-500 focus:ring-primary-500 border-slate-600 rounded bg-slate-800" checked>
-                <label for="dark-mode" class="ml-2 block text-sm text-slate-300">Dark mode</label>
-              </div>
+      <!-- porciones por comida -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-gray-200 text-gray-600">
+            <tr>
+              <th class="py-2 pr-4 font-medium">Meal</th>
+              <% for (const [, label] of groups) { %>
+                <th class="py-2 pr-4 font-medium"><%= label %></th>
+              <% } %>
+            </tr>
+          </thead>
+          <tbody>
+            <% for (let i = 0; i < (nutrition.perMeal || []).length; i++) { %>
+              <% const meal = nutrition.perMeal[i]; %>
+              <tr class="border-b border-gray-100">
+                <td class="py-2 pr-4 font-medium text-gray-900"><%= meal.name || ('Meal ' + (i + 1)) %></td>
+                <% for (const [key] of groups) { %>
+                  <td class="py-2 pr-4 text-gray-700"><%= meal[key] ?? 0 %></td>
+                <% } %>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
 
-              <div class="pt-2">
-                <button class="bg-primary-500 hover:bg-primary-600 text-white font-medium py-2 px-6 rounded-lg transition-colors">
-                  Save Changes
-                </button>
-              </div>
-            </div>
-          </section>
+    <% } else { %>
+      <!-- modo gramos: macros repartidos por comida -->
+      <% const meals = athlete?.nutritionPreferences?.mealsPerDay || 4; %>
+      <p class="text-sm text-gray-700">Per meal (<%= meals %> meals):</p>
+      <section class="grid grid-cols-3 gap-3">
+        <div class="rounded-xl border border-gray-200 bg-white p-3 text-center">
+          <p class="text-2xl font-bold text-gray-900"><%= Math.round(t.proteinG / meals) %> g</p>
+          <p class="text-xs text-gray-600">Protein</p>
+        </div>
+        <div class="rounded-xl border border-gray-200 bg-white p-3 text-center">
+          <p class="text-2xl font-bold text-gray-900"><%= Math.round(t.carbsG / meals) %> g</p>
+          <p class="text-xs text-gray-600">Carbs</p>
+        </div>
+        <div class="rounded-xl border border-gray-200 bg-white p-3 text-center">
+          <p class="text-2xl font-bold text-gray-900"><%= Math.round(t.fatG / meals) %> g</p>
+          <p class="text-xs text-gray-600">Fat</p>
+        </div>
+      </section>
+    <% } %>
+  <% } %>
+</section>

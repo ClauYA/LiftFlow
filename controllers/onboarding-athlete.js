@@ -2,47 +2,23 @@ const Athlete = require("../models/athlete");
 const units = require("../public/js/units");
 const CheckIn = require("../models/checkIn");
 const cloudinary = require("../middleware/cloudinary");
+const { estimateBodyFatopenRouter } = require("../services/openRouter/openRouter");
 
- //stepper para los tabs
-const STEPS = ['account', 'background', 'goals', 'availability', 'starting-point', 'nutrition', 'review'];
+const Plan = require("../models/Plan");
+const NutritionPlan = require("../models/nutritionPlan");
+const TrainingPlan = require("../models/trainingPlan");
+const { buildPlan, defaultPlanName } = require("../utils/plan-calculations");
 
-//function para guardar el step
-async function saveStep(userId, section) {
-  const athlete = await Athlete.findOne({ user: userId }).lean();
-  const next    = STEPS[STEPS.indexOf(section) + 1];
-  const current = athlete.onboarding.currentStep || 'account';
-
-  if (STEPS.indexOf(next) > STEPS.indexOf(current)) {
-    await Athlete.updateOne({ 
-      user: userId 
-    }, { 
-      $set: { 'onboarding.currentStep': next } 
-    });
-  }
-  return next;
-}
-//Review Tab => revisa q todos los datos esten llenos
-function getStepsStatus(athlete, startingPoint) {
-  const a = athlete || {};
-  const steps = {
-    account: !!(a.account?.sex && a.account?.language && a.account?.unitSystem && a.account?.birthdayDate),
-    background: !!(a.background?.level && a.background?.hasCoach &&
-                  (a.background.hasCoach !== 'Yes' || a.background.coachEmail)),
-    goals: !!a.goals?.primary,
-    availability: !!(a.availability?.daysPerWeek && a.availability?.trainingLocation),
-    startingPoint: !!(startingPoint?.heightCm && startingPoint?.weightKg),
-    nutrition: !!(a.nutritionPreferences?.approach && a.nutritionPreferences?.dietType),
-  };
-  const allDone = Object.values(steps).every(Boolean);
-  return { steps, allDone };
-}
 
 module.exports = {
 
     getMember: async (req, res) => {
       if (req.user.role === 'athlete') {
       const athlete = await Athlete.findOne({ user: req.user._id }).lean();
-
+      // si ya termino el onboarding, no se lo volvemos a mostrar
+      if (athlete?.registration === 'completed') {
+        return res.redirect('/dashboard');
+      }
       //new athlete
       const account     = athlete?.account || {};
       const currentStep =  athlete?.onboarding?.currentStep || 'account';
@@ -151,12 +127,22 @@ module.exports = {
       console.log(req.body)
       try {
         // Upload image to cloudinary
-        
         const [front, back, side] = await Promise.all([
               req.files.frontPhoto ? cloudinary.uploader.upload(req.files.frontPhoto[0].path, { folder: 'liftflow/check-ins' }) : null,
               req.files.backPhoto  ? cloudinary.uploader.upload(req.files.backPhoto[0].path,  { folder: 'liftflow/check-ins' }) : null,
               req.files.sidePhoto  ? cloudinary.uploader.upload(req.files.sidePhoto[0].path,  { folder: 'liftflow/check-ins' }) : null,
             ]);
+        
+        let bodyFatPhotoEstimate;
+        if(front){
+          try {
+            bodyFatPhotoEstimate = await estimateBodyFatopenRouter(front.secure_url)    
+          } catch (err) {
+            console.log('AI estimate failed:', err.message);
+          }
+        }    
+      
+
         //const result = await cloudinary.uploader.upload(req.file.path);
         //buscamos al atleta
         const athlete = await Athlete.findOne({ user: req.user.id }).lean();
@@ -186,7 +172,8 @@ module.exports = {
                 cloudinaryId:back.public_id },
               sidePhoto: { 
                 url:side.secure_url, 
-                cloudinaryId:side.public_id }
+                cloudinaryId:side.public_id },
+              bodyFatPhotoEstimate
             }
           },
           { upsert: true, runValidators: true }
@@ -215,9 +202,13 @@ module.exports = {
         res.status(500).json("Could not create the profile: " + err.message);
       }
     },
+    
+    
+
+
     saveReview: async (req, res) => {
       try {
-        const athlete = await Athlete.findOne({ user: req.user.id }); 
+        const athlete = await Athlete.findOne({ user: req.user.id });
         const startingPoint = await CheckIn.findOne({ athlete: athlete._id, kind: 'startingPoint' }).lean();
 
         const { allDone } = getStepsStatus(athlete, startingPoint);
@@ -225,24 +216,84 @@ module.exports = {
           return res.status(400).json({ error: 'Complete all the steps first' });
         }
 
+        // si ya tiene un plan, no crear otro
+        const existing = await Plan.findOne({ athlete: athlete._id, status: { $in: ['active', 'waiting-coach'] } });
+        if (existing) return res.json({ ok: true, redirect: '/dashboard' });
+
+        // tipo de plan según el coach
         const hasCoach = athlete.background.hasCoach;
-        if (hasCoach === 'Yes') {
-          athlete.plan = { source: 'coach', status: 'waiting-coach', requestedAt: new Date() };
-          // después: mandar email a athlete.background.coachEmail
-        } else if (hasCoach === 'Looking') {
-          athlete.plan = { source: 'auto', status: 'temporary', requestedAt: new Date() };
-        } else {
-          athlete.plan = { source: 'auto', status: 'estimated', requestedAt: new Date() };
-        }
+        let mode = 'estimated';
+        if (hasCoach === 'Yes')     mode = 'coach';
+        if (hasCoach === 'Looking') mode = 'temporary';
+
+        const calculated = buildPlan(athlete, startingPoint);
+
+        // el contenedor
+        const plan = await Plan.create({
+          athlete: athlete._id,
+          name: defaultPlanName(calculated.phase, athlete),
+          phase: calculated.phase,
+          mode,
+          status: mode === 'coach' ? 'waiting-coach' : 'active',
+          targetDate: athlete.goals.targetDate,
+          startCheckIn: startingPoint._id,
+          prep: calculated.prep
+        });
+
+        // nutrition
+        await NutritionPlan.create({
+          plan: plan._id,
+          athlete: athlete._id,
+          changedBy: 'auto',
+          reason: 'initial',
+          basedOnCheckIn: startingPoint._id,
+          targets: calculated.targets,
+          method: calculated.nutrition.method,
+          portions: calculated.nutrition.portions,
+          perMeal: calculated.nutrition.perMeal
+        });
 
         athlete.registration = 'completed';
         await athlete.save();
-        res.json({ ok: true, plan: athlete.plan });
+        res.json({ ok: true, redirect: '/dashboard' });
       } catch (err) {
         console.log(err);
         res.status(400).json({ error: err.message });
       }
     },
+}
 
 
+ //stepper para los tabs
+const STEPS = ['account', 'background', 'goals', 'availability', 'starting-point', 'nutrition', 'review'];
+
+//function para guardar el step
+async function saveStep(userId, section) {
+  const athlete = await Athlete.findOne({ user: userId }).lean();
+  const next    = STEPS[STEPS.indexOf(section) + 1];
+  const current = athlete.onboarding.currentStep || 'account';
+
+  if (STEPS.indexOf(next) > STEPS.indexOf(current)) {
+    await Athlete.updateOne({ 
+      user: userId 
+    }, { 
+      $set: { 'onboarding.currentStep': next } 
+    });
+  }
+  return next;
+}
+//Review Tab => revisa q todos los datos esten llenos
+function getStepsStatus(athlete, startingPoint) {
+  const a = athlete || {};
+  const steps = {
+    account: !!(a.account?.sex && a.account?.language && a.account?.unitSystem && a.account?.birthdayDate),
+    background: !!(a.background?.level && a.background?.hasCoach &&
+                  (a.background.hasCoach !== 'Yes' || a.background.coachEmail)),
+    goals: !!a.goals?.primary,
+    availability: !!(a.availability?.daysPerWeek && a.availability?.trainingLocation),
+    startingPoint: !!(startingPoint?.heightCm && startingPoint?.weightKg),
+    nutrition: !!(a.nutritionPreferences?.approach && a.nutritionPreferences?.dietType),
+  };
+  const allDone = Object.values(steps).every(Boolean);
+  return { steps, allDone };
 }

@@ -1,0 +1,31 @@
+<%
+  const pct  = target > 0 ? Math.min(100, Math.round((value / target) * 100)) : 0;
+  const left = target - value;
+%>
+<!--Una tarjeta para todos-->
+<section class="rounded-xl border-2 <%= border %> bg-white p-4">
+  <div class="flex items-center justify-between gap-2">
+    <h3 class="text-sm font-medium text-gray-600"><%= label %></h3>
+    <span class="flex h-9 w-9 items-center justify-center rounded-lg <%= color %>">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><%- icon %></svg>
+    </span>
+  </div>
+
+  <p class="mt-2 text-2xl font-bold text-gray-900 md:text-3xl">
+    <%= Math.round(value).toLocaleString('en-US') %>
+    <span class="text-base font-semibold text-gray-500"><%= unit %></span>
+  </p>
+  <p class="text-xs text-gray-500">of <%= Math.round(target).toLocaleString('en-US') %> <%= unit %></p>
+
+  <div role="progressbar" aria-label="<%= label %>"
+       aria-valuemin="0" aria-valuemax="<%= target %>" aria-valuenow="<%= Math.min(value, target) %>"
+       class="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-100">
+    <div class="h-full rounded-full <%= bar %> transition-[width] duration-500" style="width: <%= pct %>%"></div>
+  </div>
+
+  <p class="mt-2 text-xs text-gray-500">
+    <% if (target <= 0) { %>No target set
+    <% } else if (left >= 0) { %><%= Math.round(left) %> <%= unit %> remaining
+    <% } else { %><%= Math.round(-left) %> <%= unit %> over target<% } %>
+  </p>
+</section>

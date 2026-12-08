@@ -162,17 +162,6 @@ const AthleteSchema = new Schema({
       default: 'account'
     }
   },
-  plan: {
-    source: { 
-      type: String, 
-      enum: ['coach', 'auto'] 
-    },
-    status: { 
-      type: String, enum: 
-      ['waiting-coach', 'temporary', 'estimated'] 
-    },
-    requestedAt: Date
-  },
   registration: {
     type: String, 
     enum: ['not started','in progress', 'completed'],

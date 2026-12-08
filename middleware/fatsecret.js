@@ -24,7 +24,7 @@ async function getToken() {
   return cached.token;
 }
 
-//llamamaos al API con el token q tenemos guardado
+//llamamos al API con el token q tenemos guardado metodo search food with autocomplete
 async function searchFoods(query, page = 0) {
   const token = await getToken();
 
@@ -61,4 +61,38 @@ async function searchFoods(query, page = 0) {
   };
 }
 
-module.exports = { searchFoods };
+// obtenemos la comida seleccionada
+async function getFood(foodId) {
+  const token = await getToken();
+  const res = await fetch('https://platform.fatsecret.com/rest/server.api', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: new URLSearchParams({
+      method: 'food.get.v4',
+      food_id: String(foodId),
+      format: 'json'
+    })
+  });
+  const data = await res.json();
+    if (data.error) throw new Error(data.error.message || 'FatSecret error');
+
+    const f = data.food;
+    // FatSecret devuelve un objeto, no un array con una sola porcion
+    const servings = [].concat(f.servings?.serving || []).map(s => ({
+      id: s.serving_id,
+      description: s.serving_description,
+      metricAmount: Number(s.metric_serving_amount) || null,   
+      metricUnit: s.metric_serving_unit || null,               
+      calories: Number(s.calories) || 0,
+      protein: Number(s.protein) || 0,
+      carbs: Number(s.carbohydrate) || 0,
+      fat: Number(s.fat) || 0
+    }));
+
+    return { id: f.food_id, name: f.food_name, brand: f.brand_name || null, servings };
+}
+
+module.exports = { searchFoods, getFood };

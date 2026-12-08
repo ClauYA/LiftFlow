@@ -193,7 +193,7 @@ reviewForm.addEventListener('submit', (e) => {
     .then(data => {
       console.log(data);
       if (data.error) { alert(data.error); return; }
-      // aquí rediriges a la página del plan cuando exista
+      window.location.href = data.redirect;
     })
     .catch(err => console.log(err));
 });
