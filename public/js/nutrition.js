@@ -1,6 +1,7 @@
 const input  = document.getElementById('food-search');
 const list   = document.getElementById('food-list');
 const status = document.getElementById('food-status');
+const dateInput = document.getElementById('date');
 let timer, controller;
 
 //TABS
@@ -10,9 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
   //console.log(contents)
   tabs.forEach((tab, index) => {
     tab.addEventListener('change', () => {
-      
-    //console.log(`${tab}${index}`)
-    
       if (tab.checked) {
         contents.forEach(content => content.classList.add('hidden'));
         contents[index].classList.remove('hidden');
@@ -30,30 +28,35 @@ function getTodayLocal() {
   const dd = String(d.getDate()).padStart(2, "0");
   return `${yyyy}-${mm}-${dd}`;
 }
-function setDateInputToToday() {
-  const input = document.getElementById("date");
-  if (!input) return;
-  input.value = getTodayLocal();
+
+
+if(dateInput){
+  dateInput.addEventListener('change', function(){
+    if(!dateInput.value)
+      return;
+    window.location.href = '/nutrition?date=' + dateInput.value;
+  })
 }
-setDateInputToToday();
+
+
 
 //API Fat Secret
-console.log('script cargado');
+//console.log('script cargado');
 
 input.addEventListener('input', function () {
-  console.log('evento input:', input.value);
+  //console.log('evento input:', input.value);
   clearTimeout(timer);
   timer = setTimeout(search, 400);
 });
 
 async function search() {
-  console.log('entra a search()');
+  //console.log('entra a search()');
   const q = input.value.trim();
   //cancela la busqueda anterior 
   if (controller) controller.abort();
   list.replaceChildren();
-  console.log('antes del fetch:', q);
- //cuando tiene menos de 2 letras no busca
+  //console.log('antes del fetch:', q);
+  //cuando tiene menos de 2 letras no busca
   if (q.length < 2) { status.textContent = ''; return; }
   status.textContent = 'Searching...';
   //crea un nuevo interruptor nueva para la busqueda

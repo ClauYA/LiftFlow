@@ -6,8 +6,9 @@ const { estimateBodyFatopenRouter } = require("../services/openRouter/openRouter
 
 const Plan = require("../models/Plan");
 const NutritionPlan = require("../models/nutritionPlan");
-const TrainingPlan = require("../models/trainingPlan");
+//const TrainingPlan = require("../models/trainingPlan");
 const { buildPlan, defaultPlanName } = require("../utils/plan-calculations");
+const Coach = require("../models/coach");
 
 
 module.exports = {
@@ -50,15 +51,34 @@ module.exports = {
         
         });
       }
-      res.render('profile-coach.ejs', { user: req.user });
+      const coach = await Coach.findOne({ user: req.user._id }).lean();
+      res.render('profile-coach.ejs', {
+        user: req.user,
+        coach: coach || {},
+        errors: {},
+        saved: req.query.saved === '1',
+        currentPath: '/profile'
+      });
     },
-
     createAthleteProfile: async (req, res) => {
       try {
+
+        const a = req.body.account;
+
         await Athlete.findOneAndUpdate(
-            {user: req.user.id},
-            {$set: { account: req.body.account } }, // ya no mando todo el body ...req.body
-            { runValidators : true }
+            { user: req.user.id },
+            { $set: { account: {
+              birthdayDate: a.birthdayDate,
+              sex:          a.sex,
+              language:     a.language,
+              unitSystem:   a.unitSystem,
+              location: {
+                country:    a.country,
+                city:       a.city,
+                postalCode: a.postalCode || undefined
+            }
+        } } },
+        { runValidators: true }
 
         );
         const next = await saveStep(req.user.id, 'account');

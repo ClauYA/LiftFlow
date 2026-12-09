@@ -9,8 +9,9 @@ const onboardingAthlete = require("../controllers/onboarding-athlete");
 const upload = require("../middleware/multer");
 const dashboardController = require("../controllers/dashboard");
 const foodLogController = require("../controllers/foodLog");
-const openRouterController = require("../controllers/openRouter")
-
+const openRouterController = require("../controllers/openRouter");
+const coachingController = require("../controllers/coaching");
+const coachController = require("../controllers/coach");
 
 //Main Routes - simplified for now
 router.get("/", homeController.getIndex);
@@ -39,6 +40,8 @@ router.post('/profile-onboarding/review', ensureAuth, onboardingAthlete.saveRevi
 router.get('/dashboard', ensureAuth, dashboardController.getDashboard);
 router.get('/plans',     ensureAuth, dashboardController.getTrainingPlan);
 router.get('/nutrition', ensureAuth, dashboardController.getNutrition);
+router.get('/coaching', ensureAuth, coachingController.getCoachingHub);
+router.post('/coach/profile', ensureAuth, upload.single('photo'), coachController.saveCoachProfile);
 
 
 router.get('/api/foods', ensureAuth, async (req, res) => {
@@ -59,6 +62,20 @@ router.get('/api/foods/:id', ensureAuth, async (req, res) => {
   } catch (err) {
     console.error(err.message);
     res.status(502).json({ error: 'Could not load this food' });
+  }
+});
+
+const { searchPlaces } = require('../services/places');
+
+router.get('/api/places', ensureAuth, async (req, res) => {
+  const q = (req.query.q || '').trim();
+  if (q.length < 2) return res.json({ places: [] });
+
+  try {
+    res.json({ places: await searchPlaces(q) });
+  } catch (err) {
+    console.error(err.message);
+    res.status(502).json({ error: 'Location search is unavailable right now' });
   }
 });
 

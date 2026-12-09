@@ -9,6 +9,9 @@
   },
   "author": "",
   "license": "MIT",
+  "engines": {
+  "node": "24.x"
+  },
   "dependencies": {
     "@openrouter/sdk": "^1.5.197",
     "bcrypt": "^5.0.1",
@@ -29,4 +32,5 @@
     "passport-local": "^1.0.0",
     "validator": "^13.6.0"
   }
+  
 }

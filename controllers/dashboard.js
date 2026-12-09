@@ -3,39 +3,33 @@ const Plan = require("../models/Plan");
 const NutritionPlan = require("../models/nutritionPlan");
 const TrainingPlan = require("../models/trainingPlan");
 const FoodLog = require("../models/foodLog");
-const { mealNames } = require("../utils/plan-calculations");
+const { mealNames, startingSnapshot } = require("../utils/plan-calculations");
+const CheckIn = require("../models/checkIn");
+const units = require("../public/js/units");
 
-// atleta // plan activo 
-async function getAthletePlan(userId) {
-  const athlete = await Athlete.findOne({ user: userId }).lean();
-  if (!athlete) return { athlete: null, plan: null, nutrition: null, training: null };
-
-  const plan = await Plan.findOne({ athlete: athlete._id, status: { $in: ['active', 'waiting-coach'] } }).lean();
-
-  let nutrition = null;
-  let training = null;
-  if (plan) {
-    [nutrition, training] = await Promise.all([
-      NutritionPlan.findOne({ plan: plan._id, status: 'active' }).lean(),
-      TrainingPlan.findOne({ plan: plan._id, status: 'active' }).lean()
-    ]);
-  }
-  return { athlete, plan, nutrition, training };
-}
-// fecha local del servidor en formato YYYY-MM-DD
-function todayLocal() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
 module.exports = {
 
   getDashboard: async (req, res) => {
     try {
       const data = await getAthletePlan(req.user._id);
       // si no ha terminado el onboarding, de regreso
-      if (data.athlete?.registration !== 'completed') return res.redirect('/profile');
+      if (data.athlete?.registration !== 'completed'){
+        return res.redirect('/profile');
+        }
 
-      res.render('dashboard.ejs', { user: req.user, currentPath: '/dashboard', ...data });
+      const checkIn = await CheckIn.findOne({ athlete: data.athlete._id, kind: 'startingPoint' }).lean();
+      const snapshot = checkIn ? startingSnapshot(data.athlete, checkIn) : null;
+      const systemUnit = data.athlete.account.unitSystem;
+      
+      res.render('dashboard.ejs', { 
+        user: req.user, 
+        currentPath: '/dashboard', 
+        ...data, 
+        snapshot, 
+        systemUnit,
+        units,
+        photoUrl: checkIn?.frontPhoto?.url
+      });
     } catch (err) {
       console.log(err);
       res.status(500).send('Could not load your dashboard');
@@ -102,3 +96,26 @@ module.exports = {
     }
   }
 };
+
+// atleta // plan activo 
+async function getAthletePlan(userId) {
+  const athlete = await Athlete.findOne({ user: userId }).lean();
+  if (!athlete) return { athlete: null, plan: null, nutrition: null, training: null };
+
+  const plan = await Plan.findOne({ athlete: athlete._id, status: { $in: ['active', 'waiting-coach'] } }).lean();
+
+  let nutrition = null;
+  let training = null;
+  if (plan) {
+    [nutrition, training] = await Promise.all([
+      NutritionPlan.findOne({ plan: plan._id, status: 'active' }).lean(),
+      TrainingPlan.findOne({ plan: plan._id, status: 'active' }).lean()
+    ]);
+  }
+  return { athlete, plan, nutrition, training };
+}
+// fecha local del servidor en formato YYYY-MM-DD
+function todayLocal() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}

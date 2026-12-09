@@ -45,19 +45,8 @@ function buildPlan(athlete, checkIn) {
   const height = checkIn.heightCm;
 
   //  % de grasa: medidas ingresadas por el usuario
-  const navy = navyBodyFat(sex, height, checkIn.measurementsCm);
-  const self = checkIn.bodyFatSelfEstimate;
-  const sources = [];
-  if (navy) sources.push([navy, 0.5]);
-  if (checkIn.bodyFatPhotoEstimate && checkIn.photoAnalysis?.confidence !== 'low') sources.push([checkIn.bodyFatPhotoEstimate, 0.3]);
-  if (self) sources.push([self, 0.2]);
+ const { final: bodyFat } = bodyFatEstimates(sex, checkIn);
 
-  let bodyFat = null;
-  if (sources.length) {
-    let sum = 0, weights = 0;
-    for (const [value, w] of sources) { sum += value * w; weights += w; }
-    bodyFat = sum / weights;
-  }
   const bf = bodyFat || (sex === 'Masculine' ? 20 : 28);
 
   // calorías (método BMR IIAFF  Excel)
@@ -120,6 +109,83 @@ function buildPlan(athlete, checkIn) {
     }
   };
 }
+// estimacion entre los 3 tipos de % fat estimacion y el promedio 
+function bodyFatEstimates(sex, checkIn){
+  const navy =  navyBodyFat(sex, checkIn.heightCm, checkIn.measurementsCm);
+  const photo = checkIn.bodyFatPhotoEstimate;
+  const self = checkIn.bodyFatSelfEstimate;
+  
+  let sum = 0;
+  let weights = 0;
+  //formula con la entrada de datos mas confiabilidad 
+  if (navy) {
+    sum = sum + navy * 0.5; 
+    weights = weights + 0.5;
+  }
+  //esta depende de como se suba la foto  
+  if (photo) {
+    sum = sum + photo * 0.3;
+    weights = weights + 0.3;
+  }
+  //menos objetiva xq depende como se ve el atleta cuestion de perspectiva
+  if (self) {
+    sum = sum + self * 0.2;
+    weights = weights + 0.2;
+  }
+
+  let final = null;
+  if (weights > 0) {
+    final = sum / weights;
+  }
+
+  return { navy, photo, self, final}
+}
+//Compara las % body fat y te muestra las diferencias 
+function startingSnapshot(athlete, checkIn) {
+  const est = bodyFatEstimates(athlete.account.sex, checkIn);
+  if (!est.final || !checkIn.weightKg) 
+    return null;
+
+  const fatMassKg  = checkIn.weightKg * (est.final / 100);
+  const leanMassKg = checkIn.weightKg - fatMassKg;
+
+  // percepcion: tu guess body fat vs Navy + IA based on the photos
+  const objective = [est.navy, est.photo].filter(Boolean);
+  let perception = null;
+  if (est.self && objective.length) {
+    const dataAvg = objective.reduce((a, b) => a + b, 0) / objective.length;
+    const diff = est.self - dataAvg;
+    if (diff >= 3) {
+      perception = `You see yourself at ${est.self}%, but the data points to ~${Math.round(dataAvg)}%. 
+      You're leaner than you think!`;
+    } else if (diff <= -3) {
+      perception = `You estimated ${est.self}%, and the data points to ~${Math.round(dataAvg)}%. 
+      Knowing your real starting point is your first win!`;
+    } else {
+      perception = `Your estimate of ${est.self}% matches the data. You know your body well!`;
+    }
+  }
+
+  const goalMessages = {
+    'Lose-Fat':     'Your goal: drop fat mass while protecting your lean mass.',
+    'Build-Muscle': 'Your goal: grow your lean mass.',
+    'Compete':      'Your goal: peak lean mass with minimal fat on stage day.'
+  };
+
+  return {
+    estimates: [
+      { label: 'How you see yourself', value: est.self },
+      { label: 'AI photo analysis',    value: est.photo },
+      { label: 'Your measurements',    value: est.navy }
+    ],
+    final: Math.round(est.final * 10) / 10,
+    fatMassKg, leanMassKg,
+    perception,
+    goalMessage: goalMessages[athlete.goals.primary] || 'Your goal: build a stronger, healthier body.'
+  };
+}
+
+
 
 const DEFAULT_MEAL_NAMES = {
   1: ['Meal'],
@@ -135,4 +201,4 @@ function mealNames(count) {
   return Array.from({ length: count }, (_, i) => `Meal ${i + 1}`);
 }
 
-module.exports = { buildPlan, defaultPlanName, getAge, navyBodyFat, mealNames };
+module.exports = { buildPlan, defaultPlanName, getAge, navyBodyFat, mealNames, bodyFatEstimates,startingSnapshot};

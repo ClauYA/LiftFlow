@@ -1,86 +1,121 @@
+<% const countries = [
+  ['US', 'United States'], ['MX', 'Mexico'], ['CO', 'Colombia'], ['CA', 'Canada'],
+  ['ES', 'Spain'], ['AR', 'Argentina'], ['PE', 'Peru'], ['CL', 'Chile'],
+  ['VE', 'Venezuela'], ['DO', 'Dominican Republic'], ['PR', 'Puerto Rico'], ['BR', 'Brazil']
+]; %>
+<% const loc = athlete?.account?.location; %>
 <section role="tabpanel" id="panel-account" data-panel="account" aria-labelledby="tab-account" tabindex="0"
-            class="px-4 py-6 md:px-8">
-
-            <h3 class="text-lg font-semibold md:text-xl">Let's get started athlete <%= user.userName %></h3>
-
-            <form id="account-form" method="POST"
-              class="mx-auto mt-4 grid w-full max-w-md grid-cols-1 gap-4 md:max-w-3xl md:grid-cols-2 md:gap-x-6
-              rounded-2xl border border-gray-200 bg-white p-4 md:p-5">
-              <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700">Email</label>
-                <input type="text" value="<%= user.email %>" disabled
+  class="px-4 py-6 md:px-8">
+  <h3 class="text-lg font-semibold md:text-xl">Let's get started athlete <%= user.userName %></h3>
+  <form id="account-form" method="POST"
+    class="mx-auto mt-4 grid w-full max-w-md grid-cols-1 gap-4 md:max-w-3xl md:grid-cols-2 md:gap-x-6
+    rounded-2xl border border-gray-200 bg-white p-4 md:p-5">
+    <div>
+      <label class="mb-1 block text-sm font-medium text-gray-700">Email</label>
+      <input type="text" value="<%= user.email %>" disabled
+        class="w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-base text-gray-500">
+    </div>
+    <div>
+      <label class="mb-1 block text-sm font-medium text-gray-700">Full name</label>
+      <input type="text" value="<%= user.userName %>" disabled
                   class="w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-base text-gray-500">
-              </div>
-              <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700">Full name</label>
-                <input type="text" value="<%= user.userName %>" disabled
-                  class="w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-base text-gray-500">
-              </div>
-              <div class="max-w-sm">
-                <label for="birthdayDate" class="block mb-2 text-sm font-medium text-gray-900">
-                  Select birthday date
-                </label>
-                <input type="date" id="birthdayDate" name="birthdayDate" max="2025-12-31" required
-                    value="<%= athlete?.account?.birthdayDate ? athlete?.account?.birthdayDate.toISOString().split('T')[0]:'' %>"
-                          class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"/>
-              </div>
-              <fieldset >
-                <legend class="mb-1 block text-sm font-medium text-gray-700">Sex</legend>
-                <div class="flex gap-2">
-                  <label class="flex-1 cursor-pointer md:flex-none">
-                    <input <%= athlete?.account?.sex=="Female" ? "checked" : "" %> type="radio" name="sex" value="Female" required class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-2 text-center text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Female</span>
-                  </label>
-                  <label class="flex-1 cursor-pointer md:flex-none">
-                    <input type="radio" name="sex" value="Masculine" class="peer sr-only"
-                    <%= athlete?.account?.sex=="Masculine" ? "checked" : "" %>>
-                    <span class="block rounded-lg border border-gray-300 px-4 py-2 text-center text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Masculine</span>
-                  </label>
-                </div>
-                <small class="mt-1 block text-sm text-red-600" data-error-for="unitSystem"></small>
-              </fieldset>
-              <div>
-                <label for="language" class="mb-1 block text-sm font-medium text-gray-700">Language </label>
-                <select name="language" id="language" required
-                  class="w-full rounded-lg border border-gray-300 px-3 py-2 text-base focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
-                  <option value="">Please choose an option</option >
-                  <option <%= athlete?.account?.language== "English" ? "selected" : "" %> value="English">English</option>
-                  <option <%= athlete?.account?.language== "Spanish" ? "selected" : "" %> value="Spanish">Spanish</option>
-                </select>
-                <small class="mt-1 block text-sm text-red-600" data-error-for="language"></small>
-              </div>
-          
-              <fieldset>
-                <legend class="mb-1 block text-sm font-medium text-gray-700">Preferred unit system</legend>
-
-                <div class="flex gap-2">
-                  <label class="flex-1 cursor-pointer md:flex-none">
-                    <input <%= athlete?.account?.unitSystem=="Metric" ? "checked" : "" %> type="radio" name="unitSystem" value="Metric" required class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-2 text-center text-sm text-gray-700 hover:bg-gray-50
+    </div>
+    <div class="max-w-sm">
+      <label for="birthdayDate" class="block mb-2 text-sm font-medium text-gray-900">
+         Select birthday date
+      </label>
+    <input type="date" id="birthdayDate" name="birthdayDate" max="2025-12-31" required
+      value="<%= athlete?.account?.birthdayDate ? athlete?.account?.birthdayDate.toISOString().split('T')[0]:'' %>"
+       class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"/>
+    </div>
+    <fieldset >
+      <legend class="mb-1 block text-sm font-medium text-gray-700">Sex</legend>
+        <div class="flex gap-2">
+          <label class="flex-1 cursor-pointer md:flex-none">
+            <input <%= athlete?.account?.sex=="Female" ? "checked" : "" %> type="radio" name="sex" value="Female" required class="peer sr-only">
+            <span class="block rounded-lg border border-gray-300 px-4 py-2 text-center text-sm text-gray-700 hover:bg-gray-50
+                                    peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                    peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Female</span>
+          </label>
+        <label class="flex-1 cursor-pointer md:flex-none">
+            <input type="radio" name="sex" value="Masculine" class="peer sr-only"
+              <%= athlete?.account?.sex=="Masculine" ? "checked" : "" %>>
+              <span class="block rounded-lg border border-gray-300 px-4 py-2 text-center text-sm text-gray-700 hover:bg-gray-50
+                                  peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+                                  peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Masculine</span>
+          </label>
+        </div>
+         <small class="mt-1 block text-sm text-red-600" data-error-for="unitSystem"></small>
+    </fieldset>
+    <div>
+      <label for="language" class="mb-1 block text-sm font-medium text-gray-700">Language </label>
+        <select name="language" id="language" required
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 text-base focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+          <option value="">Please choose an option</option >
+          <option <%= athlete?.account?.language== "English" ? "selected" : "" %> value="English">English</option>
+          <option <%= athlete?.account?.language== "Spanish" ? "selected" : "" %> value="Spanish">Spanish</option>
+        </select>
+        <small class="mt-1 block text-sm text-red-600" data-error-for="language"></small>
+    </div>
+    <fieldset>
+      <legend class="mb-1 block text-sm font-medium text-gray-700">Preferred unit system</legend>
+        <div class="flex gap-2">
+          <label class="flex-1 cursor-pointer md:flex-none">
+          <input <%= athlete?.account?.unitSystem=="Metric" ? "checked" : "" %> type="radio" name="unitSystem" value="Metric" required class="peer sr-only">
+          <span class="block rounded-lg border border-gray-300 px-4 py-2 text-center text-sm text-gray-700 hover:bg-gray-50
                                 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
                                 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Metric</span>
-                  </label>
-                  <label class="flex-1 cursor-pointer md:flex-none">
-                    <input type="radio" name="unitSystem" value="Imperial" class="peer sr-only"
+          </label>
+          <label class="flex-1 cursor-pointer md:flex-none">
+            <input type="radio" name="unitSystem" value="Imperial" class="peer sr-only"
                     <%= athlete?.account?.unitSystem=="Imperial" ? "checked" : "" %>>
-                    <span class="block rounded-lg border border-gray-300 px-4 py-2 text-center text-sm text-gray-700 hover:bg-gray-50
+              <span class="block rounded-lg border border-gray-300 px-4 py-2 text-center text-sm text-gray-700 hover:bg-gray-50
                                 peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
                                 peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Imperial</span>
-                  </label>
-                </div>
-                <small class="mt-1 block text-sm text-red-600" data-error-for="unitSystem"></small>
-              </fieldset>
+          </label>
+        </div>
+        <small class="mt-1 block text-sm text-red-600" data-error-for="unitSystem"></small>
+    </fieldset>
+    <fieldset class="grid min-w-0 grid-cols-1 gap-4 md:col-span-2 md:grid-cols-3">
+      <legend class="mb-1 block text-sm font-medium text-gray-700">Where do you live?</legend>
 
-              <!-- Botón: ancho completo en móvil, a la derecha desde md -->
-              <div class="flex md:col-span-2 md:justify-end">
-                <button type="submit" id="profile-o-athlete"
-                  class="w-full rounded-lg bg-red-900 px-4 py-2 font-medium text-white hover:bg-red-950 disabled:opacity-60 md:w-auto md:px-8">
-                  Continue
-                </button>
-              </div>
-            </form>
-          </section>
+      <div>
+        <label for="country" class="mb-1 block text-sm font-medium text-gray-700">Country</label>
+        <select name="country" id="country" required
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 text-base focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+          <option value="">Choose a country</option>
+          <% for (const [code, name] of countries) { %>
+            <option value="<%= code %>" <%= loc?.country === code ? 'selected' : '' %>><%= name %></option>
+          <% } %>
+        </select>
+        <small class="mt-1 block text-sm text-red-600" data-error-for="country"></small>
+      </div>
+
+      <div>
+        <label for="city" class="mb-1 block text-sm font-medium text-gray-700">City</label>
+        <input type="text" name="city" id="city" required maxlength="100" autocomplete="address-level2"
+          placeholder="Boston" value="<%= loc?.city || '' %>"
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+        <small class="mt-1 block text-sm text-red-600" data-error-for="city"></small>
+      </div>
+
+      <div>
+        <label for="postalCode" class="mb-1 block text-sm font-medium text-gray-700">
+          Zip / postal code <span class="text-gray-400">(optional)</span>
+        </label>
+        <input type="text" name="postalCode" id="postalCode" maxlength="12" autocomplete="postal-code"
+          placeholder="02118" value="<%= loc?.postalCode || '' %>"
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+      </div>
+
+      <p class="text-sm text-gray-500 md:col-span-3">We use this to show coaches near you</p>
+    </fieldset>
+    <!-- phone-->
+    <div class="flex md:col-span-2 md:justify-end">
+      <button type="submit" id="profile-o-athlete"
+        class="w-full rounded-lg bg-red-900 px-4 py-2 font-medium text-white hover:bg-red-950 disabled:opacity-60 md:w-auto md:px-8">
+        Continue
+      </button>
+    </div>
+  </form>
+</section>

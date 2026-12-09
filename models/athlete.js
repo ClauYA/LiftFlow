@@ -1,3 +1,4 @@
+const LocationSchema = require('./location');
 const mongoose = require('mongoose');
 const { Schema } = mongoose;
 
@@ -27,6 +28,10 @@ const AthleteSchema = new Schema({
       type: String, 
       enum: ['Metric', 'Imperial'] ,
       required: function(){return this.registration === 'completed'}, 
+    },
+    location: {
+    type: LocationSchema,
+    required: function(){ return this.registration === 'completed'; }
     }
   },
   background: {

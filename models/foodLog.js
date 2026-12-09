@@ -10,18 +10,28 @@ const foodLogSchema = new Schema({
     type: String, 
     required: true, match: /^\d{4}-\d{2}-\d{2}$/ 
   },  
- meal: {
+  meal: {
   number: { 
-    type: Number, min: 1, max: 8, required: true },
-    name:   String          
+    type: Number, 
+    min: 1, max: 8, required: true 
+  },
+  name:   String          
   },
   foodId: String,
-  name:   { type: String, required: true },
+  name:   { 
+    type: String, 
+    required: true 
+  },
   brand:  String,
   servingDescription: String,   // '1 cup' or 'g'
-  quantity: { type: Number, min: 0 },
-  unit:     { type: String, enum: ['serving', 'g'] },
-
+  quantity: { 
+    type: Number, 
+    min: 0 
+  },
+  unit:     { 
+    type: String, 
+    enum: ['serving', 'g'] 
+  },
   calories: Number,
   protein:  Number,
   carbs:    Number,

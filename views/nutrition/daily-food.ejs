@@ -86,7 +86,7 @@
                       <span class="font-medium text-gray-900"><%= item.name %></span>
                       <span class="block text-xs text-gray-500">
                         <%= item.unit === 'g' ? item.quantity + ' g' : item.quantity + ' × ' + item.servingDescription %>
-                        · P <%= Math.round(item.protein) %> · C <%= Math.round(item.carbs) %> · F <%= Math.round(item.fat) %>
+                        || P <%= Math.round(item.protein) %> || C <%= Math.round(item.carbs) %> || F <%= Math.round(item.fat) %>
                       </span>
                     </span>
                     <span class="whitespace-nowrap font-medium text-gray-700"><%= Math.round(item.calories) %> kcal</span>

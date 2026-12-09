@@ -1,1 +1,114 @@
 <%- include('partials/sidebar-coach.ejs') -%>
+<% const countries = [
+  ['US', 'United States'], ['MX', 'Mexico'], ['CO', 'Colombia'], ['CA', 'Canada'],
+  ['ES', 'Spain'], ['AR', 'Argentina'], ['PE', 'Peru'], ['CL', 'Chile'],
+  ['VE', 'Venezuela'], ['DO', 'Dominican Republic'], ['PR', 'Puerto Rico'], ['BR', 'Brazil']
+]; %>
+<% const specialtyOptions = ['Bodybuilding', 'Powerlifting', 'Powerbuilding', 'General-Health']; %>
+<% const loc = coach.location || {}; %>
+<% const input = 'w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30'; %>
+
+<main class="min-w-0 p-4 lg:ml-64 lg:p-8">
+  <h1 class="text-2xl font-bold text-gray-900">Your coach profile</h1>
+  <p class="mt-1 text-gray-600">This is what athletes see in the Coaching Hub.</p>
+
+  <% if (saved) { %>
+    <p class="mt-4 rounded-lg bg-green-50 px-4 py-3 text-green-800">Profile saved! Athletes near you can now find you.</p>
+  <% } %>
+
+  <form action="/coach/profile" method="POST" enctype="multipart/form-data"
+    class="mt-6 flex max-w-3xl flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-5">
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div>
+        <label for="displayName" class="mb-1 block text-sm font-medium text-gray-700">Display name</label>
+        <input id="displayName" name="displayName" required maxlength="80" class="<%= input %>"
+          value="<%= coach.displayName || user.userName || '' %>">
+        <small class="mt-1 block text-sm text-red-600"><%= errors.displayName || '' %></small>
+      </div>
+      <div>
+        <label for="contactEmail" class="mb-1 block text-sm font-medium text-gray-700">Contact email</label>
+        <input id="contactEmail" name="contactEmail" type="email" required class="<%= input %>"
+          value="<%= coach.contactEmail || user.email || '' %>">
+        <small class="mt-1 block text-sm text-red-600"><%= errors.contactEmail || '' %></small>
+      </div>
+    </div>
+
+    <div>
+      <label for="bio" class="mb-1 block text-sm font-medium text-gray-700">Bio</label>
+      <textarea id="bio" name="bio" rows="3" maxlength="500" class="<%= input %>"
+        placeholder="Tell athletes about your experience and coaching style"><%= coach.bio || '' %></textarea>
+    </div>
+
+    <fieldset>
+      <legend class="mb-2 text-sm font-medium text-gray-700">Specialties</legend>
+      <div class="flex flex-wrap gap-2">
+        <% for (const s of specialtyOptions) { %>
+          <label class="cursor-pointer">
+            <input type="checkbox" name="specialties" value="<%= s %>" class="peer sr-only"
+              <%= (coach.specialties || []).includes(s) ? 'checked' : '' %>>
+            <span class="block rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+              peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+              peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30"><%= s.replace('-', ' ') %></span>
+          </label>
+        <% } %>
+      </div>
+    </fieldset>
+
+    <div class="max-w-xs">
+      <label for="yearsCoaching" class="mb-1 block text-sm font-medium text-gray-700">Years coaching</label>
+      <input id="yearsCoaching" name="yearsCoaching" type="number" min="0" max="60" class="<%= input %>"
+        value="<%= coach.yearsCoaching ?? '' %>">
+    </div>
+
+    <fieldset class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <legend class="mb-1 text-sm font-medium text-gray-700">Where do you coach?</legend>
+      <div>
+        <label for="country" class="mb-1 block text-sm text-gray-600">Country</label>
+        <select id="country" name="country" required class="<%= input %>">
+          <option value="">Choose a country</option>
+          <% for (const [code, name] of countries) { %>
+            <option value="<%= code %>" <%= loc.country === code ? 'selected' : '' %>><%= name %></option>
+          <% } %>
+        </select>
+        <small class="mt-1 block text-sm text-red-600"><%= errors.country || '' %></small>
+      </div>
+      <div>
+        <label for="city" class="mb-1 block text-sm text-gray-600">City</label>
+        <input id="city" name="city" required maxlength="100" class="<%= input %>" value="<%= loc.city || '' %>">
+        <small class="mt-1 block text-sm text-red-600"><%= errors.city || '' %></small>
+      </div>
+      <div>
+        <label for="postalCode" class="mb-1 block text-sm text-gray-600">Zip code <span class="text-gray-400">(optional)</span></label>
+        <input id="postalCode" name="postalCode" maxlength="12" class="<%= input %>" value="<%= loc.postalCode || '' %>">
+      </div>
+    </fieldset>
+
+    <fieldset class="flex flex-col gap-2">
+      <legend class="mb-1 text-sm font-medium text-gray-700">How do you coach?</legend>
+      <% const toggles = [
+           ['offersInPerson',   'In person',                  coach.offersInPerson ?? true],
+           ['offersOnline',     'Online',                     coach.offersOnline ?? false],
+           ['acceptingClients', "I'm accepting new clients",  coach.acceptingClients ?? true]
+         ]; %>
+      <% for (const [name, label, on] of toggles) { %>
+        <label class="flex items-center gap-2 text-gray-700">
+          <input type="checkbox" name="<%= name %>" class="h-4 w-4 accent-red-900" <%= on ? 'checked' : '' %>>
+          <%= label %>
+        </label>
+      <% } %>
+    </fieldset>
+
+    <div>
+      <label for="photo" class="mb-1 block text-sm font-medium text-gray-700">Profile photo <span class="text-gray-400">(optional)</span></label>
+      <% if (coach.photo?.url) { %>
+        <img src="<%= coach.photo.url %>" alt="Your current photo" class="mb-2 h-20 w-20 rounded-full object-cover">
+      <% } %>
+      <input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png" class="text-sm">
+    </div>
+
+    <button type="submit" class="self-start rounded-lg bg-red-900 px-6 py-2.5 font-medium text-white hover:bg-red-950">
+      Save profile
+    </button>
+  </form>
+</main>

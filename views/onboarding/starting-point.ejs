@@ -1,8 +1,22 @@
 <section role="tabpanel" id="panel-starting-point" data-panel="starting-point" aria-labelledby="tab-starting-point" tabindex="0" hidden>
   <h3 class="text-xl font-semibold">Where are you starting from?</h3>
+  
   <form id="starting-point-form" method="POST" enctype="multipart/form-data"
     class="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 md:p-5">
-    <fieldset>
+    <section class="flex gap-3 rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-gray-700">
+      <section>
+        <p class="font-semibold text-red-900">Before you start: grab a measuring tape</p>
+        <p class="mt-1">
+              Accurate measurements help us estimate your body fat and track your progress over time.
+        </p>
+        <ul class="mt-2 list-disc space-y-1 pl-5">
+          <li>Measure on bare skin, with the tape snug but not tight.</li>
+          <li>Stand relaxed and don't flex or suck in.</li>
+          <li>Measure first thing in the morning, before eating, for the most consistent numbers.</li>
+        </ul>
+      </section>
+  </section>
+    <fieldset> 
       <legend class="mb-2 text-sm font-semibold uppercase tracking-wide text-red-900">Body</legend>
       <section class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <section>
@@ -94,14 +108,12 @@
     <fieldset>
       <legend class="mb-2 text-sm font-semibold uppercase tracking-wide text-red-900">Lower body</legend>
       <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <section>
           <label for="leftThigh" class="mb-1 block text-sm font-medium text-gray-700">Left leg</label>
           <section class="relative">
             <input type="number" id="leftThigh" name="leftThigh" inputmode="decimal" step="0.1" min="0"
               value="<%= units.cmToDisplay(startingPoint?.measurementsCm?.leftThigh, unitSytemDB) %>"
               class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-12 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
             <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-gray-500"><%= labels.length %></span>
-          </section>
         </section>
         <section>
           <label for="rightThigh" class="mb-1 block text-sm font-medium text-gray-700">Right leg</label>
@@ -255,7 +267,18 @@
     <!-- PHOTOS -->
     <fieldset>
       <legend class="mb-1 text-sm font-semibold uppercase tracking-wide text-red-900">Progress photos</legend>
-      <p class="mb-2 text-sm text-gray-600">Optional. They are private.</p>
+      <section class="mb-3 flex gap-3 rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-gray-700">
+        <section>
+        <p class="font-semibold text-red-900">Optional, but they make a big difference</p>
+          <p class="mt-1">
+            Your front photo is used for an AI body fat estimate, and all three help you see your progress later.
+          </p>
+          <ul class="mt-2 list-disc space-y-1 pl-5">
+            <li>Wear fitted workout clothes (like shorts and a sports bra or tank top) so your shape is visible.</li>
+            <li>Take future photos the same way (same spot, light and time of day) so we can compare them fairly.</li>
+          </ul>
+        </section>
+      </section>
       <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <section>
           <label for="frontPhoto" class="mb-1 block text-sm font-medium text-gray-700">Front</label>

@@ -115,7 +115,7 @@
                   <option <%= athlete?.background?.hasCoach== "Looking" ? "selected" : "" %> value="Looking">No, I'm looking for a coach</option>
                 </select>
                 <small class="mt-1 block text-sm text-red-600" data-error-for="role"></small>
-              </section>
+                </section>
               <!-- Se despliega solo con "Yes" -->
                 <section data-reveal-field="hasCoach" data-reveal-value="Yes" inert
                     class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out">
@@ -132,8 +132,8 @@
                   </section>
                 </section>
               <fieldset>
+              <fieldset>
                 <legend class="mb-1 block text-sm font-medium text-gray-700">Do you have any current injuries or limitations?</legend>
-
                 <section class="flex gap-2">
                   <label class="cursor-pointer">
                     <input <%= athlete?.background?.hasInjuries===true ? "checked" : "" %> type="radio" name="hasInjuries" value="true" required class="peer sr-only">
@@ -149,8 +149,19 @@
                   </label>
                 </section>
                 <small class="mt-1 block text-sm text-red-600" data-error-for="hasInjuries"></small>
-
-                
+                <!-- Se despliega solo con "Yes" -->
+                <section data-reveal-field="hasInjuries" data-reveal-value="true" inert
+                    class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out">
+                  <section class="-mx-1 overflow-hidden px-1">
+                    <section class="pt-3">
+                      <label for="injuryNotes" class="mb-1 block text-sm font-medium text-gray-700">Tell us about it</label>
+                      <textarea name="injuryNotes" id="injuryNotes" rows="3" maxlength="300" data-reveal-required
+                        placeholder="e.g. Mild pain in my right knee when squatting"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= athlete?.background?.injuryNotes || '' %></textarea>
+                      <small class="mt-1 block text-sm text-red-600" data-error-for="injuryNotes"></small>
+                    </section>
+                  </section>
+                </section>
               </fieldset>
               <!--Falta funcionalidad de back and continue-->
                <section  class="w-full flex justify-between ">

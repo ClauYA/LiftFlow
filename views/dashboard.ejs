@@ -1,24 +1,56 @@
 <%- include('partials/sidebar-athlete.ejs') -%>
 <main class="min-w-0 p-4 lg:ml-64 lg:p-8">
-  <h1 class="text-2xl font-bold text-gray-900"><%= plan ? plan.name : 'Your dashboard' %></h1>
-  <% if (plan) { %>
-    <p class="mt-1 text-sm text-gray-600">
-      Phase: <span class="font-medium capitalize"><%= plan.phase %></span>
-      · Started <%= new Date(plan.startDate).toLocaleDateString('en-US') %>
-      <% if (plan.prep?.weeksOut) { %> · <%= plan.prep.weeksOut %> weeks out<% } %>
-    </p>
-  <% } %>
-  <% if (plan?.status === 'waiting-coach') { %>
-    <p>We sent your details to your coach</p>
-  <% } else if (plan?.mode === 'temporary') { %>
-    <p>This is your plan for now. When you find a coach, they can take it over</p>
-  <% } %>
-  <% if (plan?.prep?.warning) { %>
-    <p><%= plan.prep.warning %></p>
-  <% } %>
-    <br>
+    <section class="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h1 class="text-2xl font-bold text-gray-900"><%= plan ? plan.name : 'Your dashboard' %></h1>
+        <% if (plan) { %>
+          <p class="mt-1 text-sm text-gray-600">
+            Phase: <span class="font-medium capitalize"><%= plan.phase %></span>
+            · Started <%= new Date(plan.startDate).toLocaleDateString('en-US') %>
+            <% if (plan.prep?.weeksOut) { %> · <%= plan.prep.weeksOut %> weeks out<% } %>
+          </p>
+        <% } %>
+        <% if (plan?.status === 'waiting-coach') { %>
+          <p>We sent your details to your coach</p>
+        <% } else if (plan?.mode === 'temporary') { %>
+          <p >This is your plan for now. When you find a coach, they can take it over</p>
+        <% } %>
+        <% if (plan?.prep?.warning) { %>
+          <p><%= plan.prep.warning %></p>
+        <% } %>
+    </section>
+    <!--EStimacioooooooon-->
+    <% if (snapshot) { %>
+    <section class="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-900">Your Starting Stats</h2>
+
+      <div class="mt-4 grid grid-cols-1 flex justify-center gap-3 sm:grid-cols-3">
+        <% for (const e of snapshot.estimates) { %>
+          <% if (e.value) { %>
+            <div class="rounded-xl bg-gray-50 p-4 text-center">
+              <p class="mt-1 text-3xl font-bold text-gray-900"><%= Math.round(e.value) %>%</p>
+              <p class="text-sm text-gray-600"><%= e.label %></p>
+            </div>
+          <% } %>
+        <% } %>
+      </div>
+
+      <% if (snapshot.perception) { %>
+        <p class="mt-4 text-center font-medium text-red-900"><%= snapshot.perception %></p>
+      <% } %>
+
+      <div class="mt-6 rounded-xl bg-blue-50 p-5 text-gray">
+        <p class="text-sm uppercase tracking-wide text-red-800">Your body composition (~<%= snapshot.final %>% body fat)</p>
+        <p class="mt-2 text-lg">
+          <span class="font-bold"><%= units.kgToDisplay(Math.round(snapshot.leanMassKg * 10) / 10, systemUnit) %> <%= units.unitLabels(systemUnit).weight %></span> lean mass ||
+          <span class="font-bold"><%= units.kgToDisplay(Math.round(snapshot.fatMassKg * 10) / 10, systemUnit) %> <%= units.unitLabels(systemUnit).weight %></span> fat mass
+        </p>
+        <p class="mt-2 text-sm text-gray-500"><%= snapshot.goalMessage %></p>
+      </div>
+    </section>
+    <% } %>
     <!-- nutricion -->
-    <a href="/nutrition">
+    <section class="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+      <a href="/nutrition">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-semibold text-gray-900">Nutrition plan</h2>
       </div>
@@ -31,7 +63,6 @@
         <p class="mt-3 text-sm text-gray-500">Not ready yet.</p>
       <% } %>
       <span class="mt-4 text-sm font-medium text-red-900 group-hover:underline">View nutrition plan </span>
-    </a>
-
-  </section>
+      </a>
+    </section>
 </main>
