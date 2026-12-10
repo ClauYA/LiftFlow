@@ -6,7 +6,7 @@ const FoodLog = require("../models/foodLog");
 const { mealNames, startingSnapshot } = require("../utils/plan-calculations");
 const CheckIn = require("../models/checkIn");
 const units = require("../public/js/units");
-
+const SavedMeal = require("../models/saveMeal");
 module.exports = {
 
   getDashboard: async (req, res) => {
@@ -77,6 +77,8 @@ module.exports = {
         totals.carbs    += item.carbs    || 0;
         totals.fat      += item.fat      || 0;
       }
+      //para q mande save neak a la vista
+      const savedMeals = await SavedMeal.find({ athlete: data.athlete._id }).sort({ createdAt: -1 }).lean();
       
       res.render('nutrition.ejs', {
         user: req.user,
@@ -88,7 +90,8 @@ module.exports = {
         totals,
         planMeals,
         foodLog,
-        date
+        date,
+        savedMeals
       });
     } catch (err) {
       console.log(err);

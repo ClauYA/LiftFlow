@@ -13,7 +13,7 @@ const openRouterController = require("../controllers/openRouter");
 const coachingController = require("../controllers/coaching");
 const coachController = require("../controllers/coach");
 const { searchLocalFoods, getLocalFood } = require('../services/localFoods');
-
+const savedMealController = require("../controllers/saveMeal");
 //Main Routes - simplified for now
 router.get("/", homeController.getIndex);
 //router.get("/profile", ensureAuth, postsController.getProfile);
@@ -43,7 +43,8 @@ router.get('/plans',     ensureAuth, dashboardController.getTrainingPlan);
 router.get('/nutrition', ensureAuth, dashboardController.getNutrition);
 router.get('/coaching', ensureAuth, coachingController.getCoachingHub);
 router.post('/coach/profile', ensureAuth, upload.single('photo'), coachController.saveCoachProfile);
-
+router.post('/saved-meals', ensureAuth, savedMealController.saveMeal);
+router.post('/saved-meals/:id/log', ensureAuth, savedMealController.logSavedMeal);
 
 router.get('/api/foods', ensureAuth, async (req, res) => {
   const q = (req.query.q || '').trim();
