@@ -1,150 +1,139 @@
 <section role="tabpanel" id="panel-nutrition" data-panel="nutrition" aria-labelledby="tab-nutrition" tabindex="0" hidden>
     <h3 class="text-xl font-semibold">Nutrition that fits your life</h3>
     <form id="nutrition-pref-form" method="POST" class="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 md:p-5">
-              <section>
-                <label for="approach" class="mb-1 block text-sm font-medium text-gray-700">Nutrition approach</label>
-                <select name="approach" id="approach" required
-                  class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
-                  <option value="">Please choose an option</option>
-                  <option <%= athlete?.nutritionPreferences?.approach== "flexible" ? "selected" : "" %> value="flexible">Flexible</option>
-                  <option <%= athlete?.nutritionPreferences?.approach== "meal-plan" ? "selected" : "" %> value="meal-plan">Meal plan</option>
-                </select>
-                <small class="mt-1 block text-sm text-red-600" data-error-for="approach"></small>
-              </section>
-              <section>
-                <label for="mealsPerDay" class="mb-1 block text-sm font-medium text-gray-700">How many meals do you want per day?</label>
-                <section class="flex gap-2">
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.nutritionPreferences?.mealsPerDay === 2 ? "checked" : "" %> type="radio" name="mealsPerDay" value="2" required class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">2 meals</span>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.nutritionPreferences?.mealsPerDay === 3 ? "checked" : "" %> type="radio" name="mealsPerDay" value="3" class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">3 meals</span>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.nutritionPreferences?.mealsPerDay === 4 ? "checked" : "" %> type="radio" name="mealsPerDay" value="4" class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">4 meals</span>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.nutritionPreferences?.mealsPerDay === 5 ? "checked" : "" %> type="radio" name="mealsPerDay" value="5" class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">5 meals</span>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.nutritionPreferences?.mealsPerDay === 6 ? "checked" : "" %> type="radio" name="mealsPerDay" value="6" class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">6 meals</span>
-                  </label>
-                </section>
-                <small class="mt-1 block text-sm text-red-600" data-error-for="mealsPerDay"></small>
-              </section>
-              <fieldset>
-                <legend for="dietType" class="mb-1 block text-sm font-medium text-gray-700">Which type of diet do you have?</legend>
-                <section class="flex gap-2">
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.nutritionPreferences?.dietType == "none"? "checked" : "" %> type="radio" name="dietType" value="none" required class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">None</span>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.nutritionPreferences?.dietType == "vegetarian" ? "checked" : "" %> type="radio" name="dietType" value="vegetarian" class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Vegetarian</span>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.nutritionPreferences?.dietType == "omnivore" ? "checked" : "" %> type="radio" name="dietType" value="omnivore" class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Omnivore</span>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.nutritionPreferences?.dietType == "vegan" ? "checked" : "" %> type="radio" name="dietType" value="vegan" class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Vegan</span>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.nutritionPreferences?.dietType == "keto" ? "checked" : "" %> type="radio" name="dietType" value="keto" class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Keto</span>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.nutritionPreferences?.dietType == "other" ? "checked" : "" %> type="radio" name="dietType" value="other" class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30" >Other</span>
-                  </label>
-                </section>
-                <small class="mt-1 block text-sm text-red-600" data-error-for="dietType"></small>
-                <!-- Se despliega solo con "other" -->
-                <section data-reveal-field="dietType" data-reveal-value="other" inert
-                    class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out">
-                  <section class="-mx-1 overflow-hidden px-1">
-                    <section class="pt-3">
-                      <label for="otherDietNotes" class="mb-1 block text-sm font-medium text-gray-700">Tell us about it</label>
-                      <textarea name="otherDietNotes" id="otherDietNotes" rows="3" maxlength="300" data-reveal-required
-                        placeholder="e.g. Mild pain in my right knee when squatting"
-                        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= athlete?.background?.injuryNotes ? "selected" : "" %></textarea>
-                      <small class="mt-1 block text-sm text-red-600" data-error-for="otherDietNotes"></small>
-                    </section>
-                  </section>
-                </section>
-              </fieldset>
-              <fieldset>
-                <legend class="mb-1 block text-sm font-medium text-gray-700">Do you have allergies or restrictions?</legend>
-                <section class="flex gap-2">
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.background?.hasInjuries===true ? "checked" : "" %> type="radio" name="hasAllergies" value="true" required class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Yes</span>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input <%= athlete?.background?.hasInjuries===false ? "checked" : "" %> type="radio" name="hasAllergies" value="false" class="peer sr-only">
-                    <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
-                                peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
-                                peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">No</span>
-                  </label>
-                </section>
-                <small class="mt-1 block text-sm text-red-600" data-error-for="hasAllergies"></small>
-
-                <!-- Se despliega solo con "Yes" -->
-                <section data-reveal-field="hasAllergies" data-reveal-value="true" inert
-                    class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out">
-                  <section class="-mx-1 overflow-hidden px-1">
-                    <section class="pt-3">
-                      <label for="allergiesNotes" class="mb-1 block text-sm font-medium text-gray-700">Tell us about it</label>
-                      <textarea name="allergiesNotes" id="allergiesNotes" rows="3" maxlength="300" data-reveal-required
-                        placeholder="Yes lalala lactose"
-                        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= athlete?.background?.injuryNotes ? "selected" : "" %></textarea>
-                      <small class="mt-1 block text-sm text-red-600" data-error-for="allergiesNotes"></small>
-                    </section>
-                  </section>
-                </section>
-              </fieldset>
-              <!--Falta funcionalidad de back and continue-->
-               <section  class="w-full flex justify-between ">
-                <button type="button" id="starting-point-back"
-                  class="rounded-lg border border-gray-300 px-5 py-2.5 text-base font-medium text-gray-700 hover:border-red-900 hover:text-red-900">
-                  Back
-                </button>
-                <button type="submit"
-                  class="rounded-lg bg-red-900 px-4 py-2 font-medium text-white hover:bg-red-950 disabled:opacity-60">
-                  Continue
-                </button>
-              
-              </section>
-            </form>
+      <section>
+        <label for="approach" class="mb-1 block text-sm font-medium text-gray-700">Nutrition approach</label>
+        <select name="approach" id="approach" required
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30">
+          <option value="">Please choose an option</option>
+          <option <%= athlete?.nutritionPreferences?.approach== "flexible" ? "selected" : "" %> value="flexible">Flexible</option>
+          <option <%= athlete?.nutritionPreferences?.approach== "meal-plan" ? "selected" : "" %> value="meal-plan">Meal plan</option>
+        </select>
+        <small class="mt-1 block text-sm text-red-600" data-error-for="approach"></small>
+      </section>
+      <section>
+        <label for="mealsPerDay" class="mb-1 block text-sm font-medium text-gray-700">How many meals do you want per day?</label>
+        <section class="flex gap-2">
+          <label class="cursor-pointer">
+            <input <%= athlete?.nutritionPreferences?.mealsPerDay === 2 ? "checked" : "" %> type="radio" name="mealsPerDay" value="2" required class="peer sr-only">
+            <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+              peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+              peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">2 meals</span>
+          </label>
+          <label class="cursor-pointer">
+            <input <%= athlete?.nutritionPreferences?.mealsPerDay === 3 ? "checked" : "" %> type="radio" name="mealsPerDay" value="3" class="peer sr-only">
+            <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+            peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+            peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">3 meals</span>
+          </label>
+          <label class="cursor-pointer">
+            <input <%= athlete?.nutritionPreferences?.mealsPerDay === 4 ? "checked" : "" %> type="radio" name="mealsPerDay" value="4" class="peer sr-only">
+            <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+              peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+              peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">4 meals</span>
+          </label>
+          <label class="cursor-pointer">
+            <input <%= athlete?.nutritionPreferences?.mealsPerDay === 5 ? "checked" : "" %> type="radio" name="mealsPerDay" value="5" class="peer sr-only">
+            <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+              peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+              peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">5 meals</span>
+          </label>
+          <label class="cursor-pointer">
+          <input <%= athlete?.nutritionPreferences?.mealsPerDay === 6 ? "checked" : "" %> type="radio" name="mealsPerDay" value="6" class="peer sr-only">
+          <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+            peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+            peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">6 meals</span>
+          </label>
+      </section>
+      <small class="mt-1 block text-sm text-red-600" data-error-for="mealsPerDay"></small>
+    </section>
+    <fieldset>
+      <legend for="dietType" class="mb-1 block text-sm font-medium text-gray-700">Which type of diet do you have?</legend>
+      <section class="flex gap-2">
+      <label class="cursor-pointer">
+      <input <%= athlete?.nutritionPreferences?.dietType == "none"? "checked" : "" %> type="radio" name="dietType" value="none" required class="peer sr-only">
+      <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+        peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+        peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">None</span>
+      </label>
+      <label class="cursor-pointer">
+      <input <%= athlete?.nutritionPreferences?.dietType == "vegetarian" ? "checked" : "" %> type="radio" name="dietType" value="vegetarian" class="peer sr-only">
+      <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+        peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+        peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Vegetarian</span>
+      </label>
+      <label class="cursor-pointer">
+        <input <%= athlete?.nutritionPreferences?.dietType == "vegan" ? "checked" : "" %> type="radio" name="dietType" value="vegan" class="peer sr-only">
+        <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+          peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+          peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Vegan</span>
+      </label>
+      <label class="cursor-pointer">
+        <input <%= athlete?.nutritionPreferences?.dietType == "keto" ? "checked" : "" %> type="radio" name="dietType" value="keto" class="peer sr-only">
+        <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+          peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+          peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Keto</span>
+      </label>
+      <label class="cursor-pointer">
+        <input <%= athlete?.nutritionPreferences?.dietType == "other" ? "checked" : "" %> type="radio" name="dietType" value="other" class="peer sr-only">
+        <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+          peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+          peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30" >Other</span>
+      </label>
+      </section>
+      <small class="mt-1 block text-sm text-red-600" data-error-for="dietType"></small>
+      <!-- Se despliega solo con "other" -->
+      <section data-reveal-field="dietType" data-reveal-value="other" inert
+        class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out">
+        <section class="-mx-1 overflow-hidden px-1">
+          <section class="pt-3">
+            <label for="otherDietNotes" class="mb-1 block text-sm font-medium text-gray-700">Tell us about it</label>
+              <textarea name="otherDietNotes" id="otherDietNotes" rows="3" maxlength="300" data-reveal-required
+                placeholder="e.g. Mild pain in my right knee when squatting"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= athlete?.background?.injuryNotes ? "selected" : "" %>
+              </textarea>
+              <small class="mt-1 block text-sm text-red-600" data-error-for="otherDietNotes"></small>
+          </section>
+        </section>
+      </section>
+    </fieldset>
+    <fieldset>
+    <legend class="mb-1 block text-sm font-medium text-gray-700">Do you have allergies or restrictions?</legend>
+      <section class="flex gap-2">
+        <label class="cursor-pointer">
+        <input <%= athlete?.background?.hasInjuries===true ? "checked" : "" %> type="radio" name="hasAllergies" value="true" required class="peer sr-only">
+        <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+          peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+          peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">Yes</span>
+        </label>
+        <label class="cursor-pointer">
+          <input <%= athlete?.background?.hasInjuries===false ? "checked" : "" %> type="radio" name="hasAllergies" value="false" class="peer sr-only">
+          <span class="block rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50
+            peer-checked:border-red-900 peer-checked:bg-red-50 peer-checked:text-red-900
+            peer-focus-visible:ring-2 peer-focus-visible:ring-red-900/30">No</span>
+        </label>
+      </section>
+      <small class="mt-1 block text-sm text-red-600" data-error-for="hasAllergies"></small>
+        <!-- Se despliega solo con "Yes" -->
+      <section data-reveal-field="hasAllergies" data-reveal-value="true" inert
+        class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out">
+        <section class="-mx-1 overflow-hidden px-1">
+          <section class="pt-3">
+            <label for="allergiesNotes" class="mb-1 block text-sm font-medium text-gray-700">Tell us about it</label>
+            <textarea name="allergiesNotes" id="allergiesNotes" rows="3" maxlength="300" data-reveal-required
+              placeholder="Yes lalala lactose"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-red-900 focus:outline-none focus:ring-2 focus:ring-red-900/30"><%= athlete?.background?.injuryNotes ? "selected" : "" %>
+            </textarea>
+              <small class="mt-1 block text-sm text-red-600" data-error-for="allergiesNotes"></small>
+          </section>
+        </section>
+      </section>
+    </fieldset>
+    <section  class="w-full flex justify-end ">
+      <button type="submit"
+        class="rounded-lg bg-red-900 px-4 py-2 font-medium text-white hover:bg-red-950 disabled:opacity-60">
+        Continue
+      </button>
+    </section>
+  </form>
 </section>

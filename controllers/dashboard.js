@@ -67,7 +67,7 @@ module.exports = {
       for (let i = 0; i < count; i++) {
         planMeals.push({
           number: i + 1,
-          name: perMeal[i]?.name || defaults[i]   // si el coach la renombró, usa ese nombre
+          name: perMeal[i]?.name || defaults[i]   // si el coach usa el nombre renombrado
         });
       }
       const totals = { calories: 0, protein: 0, carbs: 0, fat: 0 };

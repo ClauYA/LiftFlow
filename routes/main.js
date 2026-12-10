@@ -51,6 +51,7 @@ router.get('/api/foods', ensureAuth, async (req, res) => {
 
   // intentamos FatSecret
   try {
+    //throw new Error('trying to wait the error')
     const result = await searchFoods(q, Number(req.query.page) || 0);
     if (result.foods.length) return res.json(result);
   } catch (err) {
