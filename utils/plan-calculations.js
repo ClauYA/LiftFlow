@@ -8,7 +8,7 @@ function getAge(birthday) {
   return Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
 }
 
-// % grasa con el método Navy (medidas en cm)
+// % grasa metodo Navy (medidas en cm)
 function navyBodyFat(sex, heightCm, m) {
   if (!m?.waist || !m?.neck || !heightCm) 
     return null;
@@ -17,12 +17,6 @@ function navyBodyFat(sex, heightCm, m) {
   }
   if (!m.hips) return null;
   return 495 / (1.29579 - 0.35004 * Math.log10(m.waist + m.hips - m.neck) + 0.22100 * Math.log10(heightCm)) - 450;
-}
-//training
-function getSplit(days) {
-  if (days <= 3) return 'Full body';
-  if (days === 4) return 'Upper/Lower';
-  return 'Push/Pull/Legs';
 }
 
 // nombre del Plan
@@ -49,7 +43,7 @@ function buildPlan(athlete, checkIn) {
 
   const bf = bodyFat || (sex === 'Masculine' ? 20 : 28);
 
-  // calorías (método BMR IIAFF  Excel)
+  // calorias (metodo BMR IIAFF  Excel)
   const { fmKg, ffmKg, bmr } = N.BMR({ weightKg: weight, bodyFat: bf, age, sex });
   const activity = N.activityMultiplier(athlete.availability.daysPerWeek, athlete.background.dailyActivity);
   const tdee = bmr * activity * 1.1;
@@ -200,5 +194,10 @@ function mealNames(count) {
   if (DEFAULT_MEAL_NAMES[count]) return DEFAULT_MEAL_NAMES[count];
   return Array.from({ length: count }, (_, i) => `Meal ${i + 1}`);
 }
-
+//training
+function getSplit(days) {
+  if (days <= 3) return 'Full body';
+  if (days === 4) return 'Upper/Lower';
+  return 'Push/Pull/Legs';
+}
 module.exports = { buildPlan, defaultPlanName, getAge, navyBodyFat, mealNames, bodyFatEstimates,startingSnapshot};

@@ -42,10 +42,10 @@ function prepTimeline({ weightKg, ffmKg, sex, targetDate }) {
 
 // % de ajuste calórico 
 function calorieAdjustment({ goal, level, isPrep, wantToCompete }) {
-  if (isPrep) return -0.20;   // punto de partida; luego manda la báscula
+  if (isPrep) return -0.20;   // punto de partida; luego manda la bascula
   if (goal === 'Lose-Fat') return -0.20;
   if (goal === 'Build-Muscle' || (wantToCompete && !isPrep)) {
-    // off-season: superávit pequeño; los avanzados ganan músculo más lento
+    // off-season: superavit pequeno; los avanzados ganan musculo mas lento
     return level === 'Beginner' ? 0.10 : 0.05;
   }
   return 0;

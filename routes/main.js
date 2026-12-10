@@ -12,6 +12,7 @@ const foodLogController = require("../controllers/foodLog");
 const openRouterController = require("../controllers/openRouter");
 const coachingController = require("../controllers/coaching");
 const coachController = require("../controllers/coach");
+const { searchLocalFoods, getLocalFood } = require('../services/localFoods');
 
 //Main Routes - simplified for now
 router.get("/", homeController.getIndex);
@@ -48,16 +49,31 @@ router.get('/api/foods', ensureAuth, async (req, res) => {
   const q = (req.query.q || '').trim();
   if (q.length < 2) return res.json({ total: 0, foods: [] });
 
+  // intentamos FatSecret
   try {
-    res.json(await searchFoods(q, Number(req.query.page) || 0));
+    const result = await searchFoods(q, Number(req.query.page) || 0);
+    if (result.foods.length) return res.json(result);
   } catch (err) {
-    console.error(err.message);
+    console.error('FatSecret search failed:', err.message);
+  }
+
+  // si fallo o no encunetra buscamos en Mongo
+  try {
+    res.json(await searchLocalFoods(q));
+  } catch (err) {
+    console.error('Local food search failed:', err.message);
     res.status(502).json({ error: 'Food search is unavailable right now' });
   }
 });
 
 router.get('/api/foods/:id', ensureAuth, async (req, res) => {
   try {
+    // los alimentos de Mongo empiezan con "local-"
+    if (req.params.id.startsWith('local-')) {
+      const food = await getLocalFood(req.params.id);
+      if (!food) return res.status(404).json({ error: 'Food not found' });
+      return res.json(food);
+    }
     res.json(await getFood(req.params.id));
   } catch (err) {
     console.error(err.message);
