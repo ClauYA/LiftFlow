@@ -32,7 +32,6 @@ Every step feeds the plan engine: **Account → Background → Goals → Availab
 | Goal + experience level | Calorie adjustment: −20% to lose fat, +10% (beginner) / +5% to build muscle |
 | Competition + date | Contest prep timeline, estimated stage weight, and warnings if the weekly pace is unrealistic |
 | Meals per day + tracking style | Macros in grams or portions, split by meal |
-| Available days | Training split: Full Body, Upper/Lower, or Push/Pull/Legs |
 
 Protein targets are based on sports nutrition research (Helms et al., 2014), using **lean mass** during contest prep.
 
@@ -46,7 +45,6 @@ Protein targets are based on sports nutrition research (Helms et al., 2014), usi
 ### 🧭 Coaching Hub
 - Coaches matched by priority: **same zip code → same city (same country) → online coaches**
 - Keyless Google Maps embed of the athlete's area, plus a "View on map" link for each coach
-- Coach profile form with photo, bio, specialties, location, and in-person/online options
 
 ### 🔐 Accounts and security
 - Passport (local strategy), bcrypt-hashed passwords, and sessions stored in MongoDB
